@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const WebSocket = require('ws');
+const net = require('net');
 const { createBridge } = require('../bridge/bridge');
 
 test('TikTok events reach the game page', { timeout: 15000 }, async () => {
@@ -44,4 +45,74 @@ test('TikTok events reach the game page', { timeout: 15000 }, async () => {
     if (ws) ws.close();
     b.close();
   }
+});
+
+const tick = ms => new Promise(r => setTimeout(r, ms));
+const openWs = (port, opts) => new Promise(resolve => {
+  const ws = new WebSocket(`ws://127.0.0.1:${port}`, opts);
+  ws.once('open', () => resolve({ ws, ok: true }));
+  ws.once('unexpected-response', (_req, res) => resolve({ ws, ok: false, code: res.statusCode }));
+  ws.once('error', e => resolve({ ws, ok: false, error: e.message }));
+});
+
+test('events from an abandoned TikTok connection are ignored', { timeout: 15000 }, async () => {
+  const port = 8250 + Math.floor(Math.random() * 50);
+  const b = createBridge({ port, log: () => {}, search: async () => [] });
+  let ws;
+  try {
+    b.connect('someone');
+    for (let i = 0; i < 100 && !b._conn(); i++) await tick(50);
+    const old = b._conn();
+    assert.ok(old);
+    b.connect('someone');                   // "Go live" pressed again: a new connection replaces the old one
+    for (let i = 0; i < 100 && (!b._conn() || b._conn() === old); i++) await tick(50);
+    const cur = b._conn();
+    assert.ok(cur && cur !== old, 'a new connection object');
+    ({ ws } = await openWs(port));
+    const got = [];
+    ws.on('message', m => { const e = JSON.parse(m); if (e.type === 'comment') got.push(e.text); });
+    const user = { id: '1', displayId: 'ana', nickname: 'Ana' };
+    old.emit('chat', { user, content: 'from old' });
+    cur.emit('chat', { user, content: 'from new' });
+    await tick(200);
+    b.disconnect();                          // "Stop": nothing gets through any more
+    cur.emit('chat', { user, content: 'after stop' });
+    old.emit('chat', { user, content: 'after stop (old)' });
+    await tick(200);
+    assert.deepStrictEqual(got, ['from new']);
+  } finally { if (ws) ws.close(); b.close(); }
+});
+
+test('only the game page may connect, and bad frames do not crash the bridge', { timeout: 15000 }, async () => {
+  const port = 8300 + Math.floor(Math.random() * 50);
+  const b = createBridge({ port, log: () => {}, search: async () => [] });
+  const socks = [];
+  try {
+    await tick(100);
+    const evil = await openWs(port, { origin: 'https://evil.example' });
+    assert.strictEqual(evil.ok, false, 'other websites are refused');
+    for (const origin of [undefined, 'null', 'file://', 'http://localhost:8080', 'http://127.0.0.1:5000']) {
+      const r = await openWs(port, origin ? { origin } : {}); socks.push(r.ws);
+      assert.ok(r.ok, 'allowed origin ' + origin);
+    }
+    // a text frame with invalid UTF-8, sent raw
+    await new Promise(resolve => {
+      const s = net.connect(port, '127.0.0.1', () => s.write('GET / HTTP/1.1\r\nHost: 127.0.0.1\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n' +
+        'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n'));
+      s.on('error', resolve); s.on('close', resolve);
+      s.once('data', () => {
+        const payload = Buffer.from([0xff, 0xfe]), mask = Buffer.from([1, 2, 3, 4]);
+        s.write(Buffer.concat([Buffer.from([0x81, 0x80 | payload.length]), mask, Buffer.from(payload.map((x, i) => x ^ mask[i % 4]))]));
+        setTimeout(resolve, 1000);
+      });
+    });
+    // an oversized message closes only that connection
+    const big = await openWs(port); socks.push(big.ws);
+    big.ws.on('error', () => {});
+    const closed = new Promise(r => big.ws.once('close', code => r(code)));
+    big.ws.send('x'.repeat(200 * 1024));
+    assert.strictEqual(await closed, 1009);
+    const after = await openWs(port); socks.push(after.ws);
+    assert.ok(after.ok, 'bridge still accepts connections');
+  } finally { for (const s of socks) try { s.close(); } catch (e) {} b.close(); }
 });
