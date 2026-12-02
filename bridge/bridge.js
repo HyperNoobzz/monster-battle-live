@@ -167,7 +167,10 @@ function createBridge({ port = 8080, log = console.log, onStatus = () => {}, app
     const timeout = new Promise((_, reject) => { timer = setTimeout(() => {
       const e = new Error('TikTok did not answer within 25 seconds'); e.timedOut = true; reject(e);
     }, 25000); });
-    Promise.race([c.connect(), timeout])
+    const attemptDone = c.connect();
+    // An attempt that was given up on (timed out, replaced, Stop) can still connect later: close it then.
+    attemptDone.then(() => { if (c !== conn || stopped) drop(c); }, () => {});
+    Promise.race([attemptDone, timeout])
       .finally(() => clearTimeout(timer))
       .then(state => {
         if (c !== conn || stopped) { drop(c); return; } // a superseded or timed-out attempt answered late: close it
