@@ -604,14 +604,23 @@ function giftPct(coins){
   return GIFT_PCT[GIFT_PCT.length - 1][1];
 }
 function giftEventPct(coins, repeat){ return Math.min(GIFT_CAP, giftPct(coins) * repeat * settings.giftStrength); }
-// Dynamic difficulty: at each round start, the number of viewers who did anything in the
-// last 2 minutes sets how many comment hits a KO takes (comment damage = 1 / hits).
+// Dynamic difficulty: at each round start, the viewers who did anything in the last 2 minutes
+// set how many comment hits a KO takes (comment damage = 1 / hits): 14 hits per active player
+// on the bigger team, 15 to 120. One viewer commenting every 4-8s then KOs in ~80s, and so
+// does a 5 v 5 room (1 v 1 ≈ 15 hits, 2 v 2 ≈ 28, 5 v 5 ≈ 70, 9 v 9 and up = 120).
 const ACTIVE_MS = 120000;
 const lastSeen = new Map(); // user -> time of their last comment, gift, like, share or follow
-let koHits = 25, commentPct = 1 / 25;
+let koHits = 15, commentPct = 1 / 15;
 function activeViewers(ms = ACTIVE_MS){ const since = Date.now() - ms; let n = 0; for (const t of lastSeen.values()) if (t >= since) n++; return n; }
-function hitsToKo(n){ return n <= 2 ? 25 : n <= 5 ? 45 : n <= 15 ? 80 : 120; }
-function setDifficulty(){ koHits = hitsToKo(activeViewers()); commentPct = 1 / koHits; }
+function activePerTeam(ms = ACTIVE_MS){
+  const since = Date.now() - ms, n = { R:0, B:0 };
+  for (const [u, t] of lastSeen){ const p = t >= since && players.get(u); if (p) n[p.team]++; }
+  return n;
+}
+function hitsToKo(biggerTeam){ return Math.max(15, Math.min(120, Math.round(14 * biggerTeam))); }
+function setDifficulty(){ const n = activePerTeam(); koHits = hitsToKo(Math.max(n.R, n.B)); commentPct = 1 / koHits; }
+// A crowd arriving mid-round can make the round longer, never shorter.
+function raiseDifficulty(){ const n = activePerTeam(), h = hitsToKo(Math.max(n.R, n.B)); if (h > koHits){ koHits = h; commentPct = 1 / h; } }
 // Round clock: when it runs out, OVERTIME doubles all damage until someone is knocked out.
 const clock = { left:0, overtime:false, last:Date.now() };
 function resetClock(){ clock.left = Math.max(0, +settings.roundSecs || 0) * 1000; clock.overtime = false; clock.last = Date.now(); }
@@ -726,6 +735,7 @@ function joinTeam(user, nickname, k, auto){
   if (p) teams[p.team].members.delete(user);
   players.set(user, { team:k, nickname });
   teams[k].members.add(user);
+  raiseDifficulty();
   renderTeamMeta(teams.R); renderTeamMeta(teams.B);
   toast(`${short(nickname)} ${p ? 'switched to' : auto ? 'was placed on' : 'joined'} ${teams[k].label}!`, k === 'R' ? 'r' : 'b');
   sfx.join();
