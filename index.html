@@ -204,6 +204,8 @@ body.clean #gear{display:none}
 #commentLog{opacity:1;max-height:170px;overflow:auto;background:#0d1028;border-radius:6px;padding:6px 8px}
 #commentLog div{padding:1px 0;word-break:break-word}#commentLog .dim{opacity:.6}
 @media (max-width:640px){#sim{left:12px;right:12px;width:auto}}
+/* engine additions */
+#roundTag.ot{color:#ff6a5a;animation:pulse 1s infinite}
 </style>
 </head>
 <body>
@@ -343,10 +345,14 @@ body.clean #gear{display:none}
   </div>
   <h3>SETTINGS</h3>
   <label>Base HP <input id="setHp" type="number" min="50" step="50"></label>
-  <label>Support damage per coin <input id="setDpc" type="number" min="1" step="1"></label>
+  <label>Gift strength (×) <input id="setDpc" type="number" min="0.1" max="5" step="0.1"></label>
   <label>Likes per free attack <input id="setLikes" type="number" min="10" step="10"></label>
   <label>Commands per POWER move <input id="setPow" type="number" min="5" step="5"></label>
   <label>Comment cooldown (sec) <input id="setCd" type="number" min="0" step="1"></label>
+  <!-- engine: round clock + CPU settings -->
+  <label for="setRound">Round time (sec, 0 = no clock) <input id="setRound" type="number" min="0" step="10"></label>
+  <label for="setCpu">CPU opponent when quiet <input id="setCpu" type="checkbox"></label>
+  <!-- /engine -->
   <label for="setNameR">RED player name <input id="setNameR" maxlength="12"></label>
   <label for="setNameB">BLUE player name <input id="setNameB" maxlength="12"></label>
   <label>Show gift guide on screen <input id="setGuide" type="checkbox"></label>
@@ -371,7 +377,9 @@ const store = {
 };
 
 /* ================= settings ================= */
-const settings = Object.assign({ baseHp: 1000, dmgPerCoin: 8, likesPerAttack: 100, powerGoal: 30, cmdCooldown: 2, showGiftGuide: true, nameR: 'RONALDO', nameB: 'MESSI', songReq: true, songVolume: 60, sound: true }, store.get('settings', {}));
+const settings = Object.assign({ baseHp: 1000, giftStrength: 1, likesPerAttack: 100, powerGoal: 30, cmdCooldown: 2, showGiftGuide: true, nameR: 'RONALDO', nameB: 'MESSI', songReq: true, songVolume: 60, sound: true, roundSecs: 90, cpu: true }, store.get('settings', {}));
+delete settings.dmgPerCoin; // old setting: gift damage is a share of max HP now (see giftStrength)
+if (!(settings.giftStrength > 0)) settings.giftStrength = 1;
 function saveSettings(){ store.set('settings', settings); }
 
 /* ================= scaling ================= */
@@ -572,19 +580,48 @@ const teams = {
   R: { key:'R', label:settings.nameR, score:0, members:new Set(), likes:0, power:0, shield:0, mon:null, dmg:new Map(), el:{ mon:$('#monR'), hp:$('#hpR') } },
   B: { key:'B', label:settings.nameB, score:0, members:new Set(), likes:0, power:0, shield:0, mon:null, dmg:new Map(), el:{ mon:$('#monB'), hp:$('#hpB') } },
 };
-const saved = store.get('scores', { R:0, B:0, round:1 });
-teams.R.score = saved.R; teams.B.score = saved.B;
-let round = saved.round || 1;
+// Every page load is a new session: round 1, 0-0 (nothing carries over between streams).
+try{ localStorage.removeItem('mb_scores'); }catch(e){}
+let round = 1;
 const players = new Map(); // user -> { team, nickname }
 const lastShare = new Map();
 function other(k){ return k === 'R' ? 'B' : 'R'; }
-function saveScores(){ store.set('scores', { R:teams.R.score, B:teams.B.score, round }); }
+function saveScores(){}
+
+/* ================= balance ================= */
+// All damage is a share of the defender's max HP, so a round plays the same at any level.
+// Gifts: 1 coin 3%, 5 coins 8%, 30 coins 20%, 100+ coins 40% (log-interpolated between),
+// times the combo count and the Gift strength setting, at most 60% per gift.
+const GIFT_PCT = [[1, .03], [5, .08], [30, .20], [100, .40]];
+const GIFT_CAP = .60, LIKE_PCT = .03 /* per 100 likes */, FOLLOW_PCT = .06, POWER_PCT = .10;
+const HEAL_PCT = .008, SHARE_PCT = .04, SHIELD_PCT = .008, SHIELD_CAP = .25, SHIELD_DECAY_MS = 10000;
+function giftPct(coins){
+  if (coins <= GIFT_PCT[0][0]) return GIFT_PCT[0][1];
+  for (let i = 1; i < GIFT_PCT.length; i++){
+    const [c1, p1] = GIFT_PCT[i - 1], [c2, p2] = GIFT_PCT[i];
+    if (coins <= c2) return p1 + (p2 - p1) * Math.log(coins / c1) / Math.log(c2 / c1);
+  }
+  return GIFT_PCT[GIFT_PCT.length - 1][1];
+}
+function giftEventPct(coins, repeat){ return Math.min(GIFT_CAP, giftPct(coins) * repeat * settings.giftStrength); }
+// Dynamic difficulty: at each round start, the number of viewers who did anything in the
+// last 2 minutes sets how many comment hits a KO takes (comment damage = 1 / hits).
+const ACTIVE_MS = 120000;
+const lastSeen = new Map(); // user -> time of their last comment, gift, like, share or follow
+let koHits = 25, commentPct = 1 / 25;
+function activeViewers(ms = ACTIVE_MS){ const since = Date.now() - ms; let n = 0; for (const t of lastSeen.values()) if (t >= since) n++; return n; }
+function hitsToKo(n){ return n <= 2 ? 25 : n <= 5 ? 45 : n <= 15 ? 80 : 120; }
+function setDifficulty(){ koHits = hitsToKo(activeViewers()); commentPct = 1 / koHits; }
+// Round clock: when it runs out, OVERTIME doubles all damage until someone is knocked out.
+const clock = { left:0, overtime:false, last:Date.now() };
+function resetClock(){ clock.left = Math.max(0, +settings.roundSecs || 0) * 1000; clock.overtime = false; clock.last = Date.now(); }
+function dmgMult(){ return clock.overtime ? 2 : 1; }
 
 function newMonster(team){
   const type = team.key === 'R' ? 'ronaldo' : 'messi';
   const level = round;
   const svg = makePlayer(type, level), name = team.label;
-  const maxHp = Math.round(settings.baseHp * Math.pow(1.3, level - 1));
+  const maxHp = Math.round(settings.baseHp * (1 + .25 * (level - 1))); // cosmetic: all damage is a % of max HP
   team.mon = { type, level, name, svg, maxHp, hp: maxHp };
   const el = team.el.mon;
   el.classList.remove('faint');
@@ -625,7 +662,17 @@ function renderBoards(){
 }
 function renderScore(){
   $('#scoreR').textContent = teams.R.score; $('#scoreB').textContent = teams.B.score;
-  $('#roundTag').textContent = 'ROUND ' + round;
+  renderClock();
+}
+function renderClock(){
+  let t = 'ROUND ' + round;
+  if (settings.roundSecs > 0){
+    const s = Math.ceil(clock.left / 1000);
+    t += clock.overtime ? ' · OVERTIME' : ` · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+  const el = $('#roundTag');
+  if (el.textContent !== t) el.textContent = t;
+  el.classList.toggle('ot', clock.overtime);
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => n >= 10000 ? (n / 1000).toFixed(1) + 'k' : String(Math.round(n));
@@ -695,28 +742,44 @@ const queue = [];
 let busy = false, busySince = 0;
 function speed(){ return Math.min(6, 1 + queue.length / 2); }
 const wait = ms => new Promise(r => setTimeout(r, ms / speed()));
-let koPending = false; // a knockout is underway: comment hits pause until the next round starts
-let koSince = 0;
-setInterval(() => { if (koPending && !koSince) koSince = Date.now(); if (!koPending) koSince = 0; else if (Date.now() - koSince > 12000){ console.warn('KO flag stuck, clearing'); koPending = false; koSince = 0; } }, 1000);
+let koPending = false; // a knockout is underway: hits, heals, shields and POWER pause until the next round starts
+let koSince = 0, koRunning = false;
+function koStart(){ koPending = true; koSince = Date.now(); }
+function koEnd(){ koPending = false; koSince = 0; scheduleFlush(); } // POWER moves charged during the KO go out now
+setInterval(() => {
+  if (!koPending || koRunning || Date.now() - koSince < 12000) return;
+  console.warn('KO flag stuck, clearing');
+  koEnd();
+  // a player still at 0 HP gets its knockout after all
+  for (const k of ['R', 'B']) if (teams[k].mon.hp <= 0 && !queue.some(x => x.kind === 'ko')){ queue.unshift({ kind:'ko', winner:other(k) }); pump(); }
+}, 1000);
 function enqueue(item){ queue.push(item); markActive(); pump(); }
+// Put an attack back in the queue right after the pending knockout (it replays next round).
+function deferPastKo(a, winner){
+  let i = queue.findIndex(x => x.kind === 'ko');
+  if (i < 0){ queue.unshift({ kind:'ko', winner }); i = 0; }
+  queue.splice(i + 1, 0, a);
+}
+let pumpGen = 0; // the watchdog starts a new loop with a new generation; an old loop that wakes up stops
 async function pump(){
   if (busy) return;
   busy = true; busySince = Date.now();
+  const gen = ++pumpGen;
   try{
-    while (queue.length){
+    while (queue.length && gen === pumpGen){
       const item = queue.shift();
       busySince = Date.now();
       updateSpeedTag();
       try{
         if (item.kind === 'attack') await doAttack(item);
         else if (item.kind === 'heal') await doHeal(item);
-        else if (item.kind === 'ko'){ const w = teams[item.winner], l = teams[other(item.winner)]; if (l.mon.hp <= 0) await knockout(w, l); else koPending = false; }
+        else if (item.kind === 'ko'){ const w = teams[item.winner], l = teams[other(item.winner)]; if (l.mon.hp <= 0) await knockout(w, l); else koEnd(); }
       }catch(e){ console.error(e); }
     }
-  } finally { busy = false; updateSpeedTag(); }
+  } finally { if (gen === pumpGen){ busy = false; updateSpeedTag(); } }
 }
 // Watchdog: if a step hangs (e.g. throttled tab), unstick the queue.
-setInterval(() => { if (busy && Date.now() - busySince > 15000){ console.warn('queue watchdog reset'); busy = false; pump(); } }, 3000);
+setInterval(() => { if (busy && Date.now() - busySince > 15000){ console.warn('queue watchdog reset'); pumpGen++; busy = false; koRunning = false; pump(); } }, 3000);
 function updateSpeedTag(){
   const s = speed(), el = $('#speed');
   el.style.display = queue.length > 2 ? 'block' : 'none';
@@ -789,7 +852,7 @@ function renderGiftGuide(){
     const g = pickTierGift(t);
     return `<div class="grow${i === 3 ? ' t3' : ''}"><div class="gi">${giftIcon(g.name, g.coins)}</div>
       <div class="gt"><div class="gn"><span>${esc(g.name)}</span><b>${fmt(g.coins)} 🪙</b></div>
-      <div class="ge">${t.effect} · ~${fmt(g.coins * settings.dmgPerCoin)} dmg</div></div></div>`;
+      <div class="ge">${t.effect} · −${Math.round(giftEventPct(g.coins, 1) * 100)}% HP</div></div></div>`;
   }).join('');
 }
 function setGiftCatalog(list){
@@ -811,14 +874,16 @@ async function doAttack(a){
   const move = a.source === 'gift' || a.source === 'power' ? T.moves[tier] : a.source === 'comment' ? T.moves[0] : 'Tackle';
   const mult = typeMult(am.type, dm.type);
   const crit = Math.random() < (tier >= 2 ? .18 : .1);
-  const base = a.source === 'gift' ? a.coins * a.repeat * settings.dmgPerCoin
-             : a.source === 'comment' ? a.hits * dm.maxHp * .012
-             : a.source === 'power' ? dm.maxHp * .08 : a.power;
-  let dmg = Math.max(1, Math.round(base * mult * (crit ? 2 : 1) * (0.9 + Math.random() * .2)));
-  const absorbed = Math.min(def.shield, dmg);
-  if (dm.hp <= 0){ // knocked out by a comment volley: replay this attack right after the knockout
-    const i = queue.findIndex(x => x.kind === 'ko'); if (i >= 0) queue.splice(i + 1, 0, a); return;
-  }
+  const pct = a.source === 'gift' ? giftEventPct(a.coins, a.repeat)
+            : a.source === 'comment' ? a.hits * commentPct
+            : a.source === 'power' ? POWER_PCT
+            : a.source === 'follow' ? FOLLOW_PCT
+            : a.pct || 0;
+  let dmg = Math.max(1, Math.round(dm.maxHp * pct * mult * (crit ? 2 : 1) * dmgMult() * (0.9 + Math.random() * .2)));
+  if (a.source === 'gift') dmg = Math.min(dmg, Math.round(dm.maxHp * GIFT_CAP));
+  // A player is already down (knocked out by a comment volley): replay this attack after the knockout.
+  if (dm.hp <= 0) return deferPastKo(a, a.team);
+  if (am.hp <= 0) return deferPastKo(a, other(a.team));
 
   let who;
   if (a.source === 'like') who = `${teamSpan(a.team, att.label)} fans' likes`;
@@ -845,8 +910,13 @@ async function doAttack(a){
   if (tier === 3){ flash(); quake(); }
   await projectile(from, to, T.fx, tier);
 
+  // While the ball flew, either player may have been knocked out: the attack replays next round.
+  if (am.hp <= 0) return deferPastKo(a, other(a.team));
+  if (dm.hp <= 0) return deferPastKo(a, a.team);
+  const absorbed = Math.min(def.shield, dmg); // the shield as it is now, when the ball lands
   def.shield -= absorbed;
   dm.hp = Math.max(0, dm.hp - (dmg - absorbed));
+  if (dm.hp <= 0) koStart();
   retrigger(def.el.mon, 'hit');
   def.el.mon.classList.add('flash'); setTimeout(() => def.el.mon.classList.remove('flash'), 90);
   burstAt(to, T.fx[1]);
@@ -879,6 +949,7 @@ async function doAttack(a){
 
 async function doHeal(h){
   const team = teams[h.team], m = team.mon;
+  if (m.hp <= 0 || koPending) return; // no healing a knocked-out player
   const amount = Math.round(m.maxHp * h.pct);
   const before = m.hp;
   m.hp = Math.min(m.maxHp, m.hp + amount);
@@ -892,7 +963,7 @@ async function doHeal(h){
 }
 
 async function knockout(winner, loser){
-  koPending = true;
+  koStart(); koRunning = true;
   say(`${teamSpan(loser.key, loser.mon.name)} is knocked out!`);
   sfx.faint();
   loser.el.mon.classList.add('faint');
@@ -911,13 +982,14 @@ async function knockout(winner, loser){
   await new Promise(r => setTimeout(r, Math.max(1600, 3200 / Math.sqrt(speed()))));
   $('#banner').classList.remove('show');
   nextRound();
-  koPending = false;
+  koRunning = false; koEnd();
   say(`Round ${round}! ${teamSpan('R', teams.R.mon.name)} and ${teamSpan('B', teams.B.mon.name)} come back stronger!`);
   await wait(1200);
 }
 
 function nextRound(){
   round++;
+  setDifficulty(); resetClock();
   for (const t of Object.values(teams)){ t.dmg.clear(); t.shield = 0; }
   newMonster(teams.R); newMonster(teams.B);
   renderBoards(); renderScore(); saveScores();
@@ -927,6 +999,7 @@ function nextRound(){
 function handleEvent(e){
   if (!e || !e.type) return;
   const user = e.user || e.nickname || 'anon', nickname = e.nickname || e.user || 'Viewer';
+  if (REAL_EVENTS.has(e.type)) realEvent(user);
   switch (e.type){
     case 'comment': {
       // Normalize: full-width characters (１, Ａ), invisible characters, surrounding spaces.
@@ -957,7 +1030,7 @@ function handleEvent(e){
       t.likes += Math.max(1, Number(e.count) || 1);
       while (t.likes >= settings.likesPerAttack){
         t.likes -= settings.likesPerAttack;
-        enqueue({ kind:'attack', source:'like', team, power: Math.round(settings.dmgPerCoin * 2 * Math.sqrt(round)) });
+        enqueue({ kind:'attack', source:'like', team, pct: LIKE_PCT * settings.likesPerAttack / 100 });
       }
       renderTeamMeta(t); markActive();
       break;
@@ -966,13 +1039,14 @@ function handleEvent(e){
       const team = teamOf(user, nickname);
       const last = lastShare.get(user) || 0;
       if (Date.now() - last < 30000) break; // one heal per viewer every 30s
+      if (queue.filter(x => x.kind === 'heal' && x.team === team).length >= 2) break; // at most 2 share heals waiting per team
       lastShare.set(user, Date.now());
-      enqueue({ kind:'heal', team, nickname, pct:.04, reason:'shared the live' });
+      enqueue({ kind:'heal', team, nickname, pct:SHARE_PCT, reason:'shared the live' });
       break;
     }
     case 'follow': {
       const team = teamOf(user, nickname);
-      enqueue({ kind:'attack', source:'follow', team, user, nickname, power: Math.round(settings.dmgPerCoin * 3 * Math.sqrt(round)) });
+      enqueue({ kind:'attack', source:'follow', team, user, nickname });
       break;
     }
     case 'status': {
@@ -988,6 +1062,7 @@ function handleEvent(e){
 const lastCmd = new Map();
 const pending = { R:{ a:[], d:[], h:[] }, B:{ a:[], d:[], h:[] } };
 function chatCommand(user, nickname, cmd){
+  if (koPending) return 'ignored (KO in progress)';
   const now = Date.now(), last = lastCmd.get(user) || 0;
   if (now - last < settings.cmdCooldown * 1000) return 'cooldown (too soon)'; // per-viewer cooldown stops spam
   lastCmd.set(user, now);
@@ -1001,7 +1076,7 @@ function chatCommand(user, nickname, cmd){
     pending[k].powerReady = (pending[k].powerReady || 0) + 1;
   }
   renderTeamMeta(t); markActive();
-  return (cmd === 'a' ? 'attack' : cmd === 'd' ? 'shield' : 'heal') + ' for ' + t.label + (koPending ? ' (KO in progress)' : '');
+  return (cmd === 'a' ? 'attack' : cmd === 'd' ? 'shield' : 'heal') + ' for ' + t.label;
 }
 // Recent comments, shown in the ⚙ panel to check what the game receives from TikTok.
 const commentLog = [];
@@ -1015,12 +1090,22 @@ function renderCommentLog(){
   const el = document.getElementById('commentLog'); if (!el) return;
   el.innerHTML = commentLog.length ? commentLog.map(c => `<div><b>${esc(c.nickname)}</b> <span class="dim">(${esc(c.user)})</span>: “${esc(c.text.slice(0, 40))}” → ${esc(c.result)}</div>`).join('') : '<div class="dim">No comments received yet.</div>';
 }
+// D: 0.8% of max HP, halved for each further D from the same viewer within 10s; at most 25%.
+const shieldLast = new Map(); // user -> { t, amt }
+function shieldGain(user, now){
+  const prev = shieldLast.get(user);
+  const amt = prev && now - prev.t < SHIELD_DECAY_MS ? prev.amt / 2 : SHIELD_PCT;
+  shieldLast.set(user, { t:now, amt });
+  return amt;
+}
 function flushCommands(){
   for (const k of ['R', 'B']){
     const p = pending[k], t = teams[k], m = t.mon, pos = center(t.el.mon);
+    if (koPending || m.hp <= 0){ p.a = []; p.d = []; p.h = []; continue; } // nothing lands during a knockout; POWER waits
     if (p.d.length){
-      const before = t.shield;
-      t.shield = Math.min(m.maxHp * .3, t.shield + p.d.length * m.maxHp * .015);
+      const before = t.shield, now = Date.now();
+      const gain = p.d.reduce((s, u) => s + shieldGain(u.user, now), 0);
+      t.shield = Math.min(m.maxHp * SHIELD_CAP, t.shield + gain * m.maxHp);
       if (t.shield > before){ popup(pos, '🛡 +' + fmt(t.shield - before), 'shield'); sfx.join(); }
       renderHp(t);
       toast(`🛡 ${short(p.d[0].nickname)}${p.d.length > 1 ? ' +' + (p.d.length - 1) : ''} defended ${t.label}`, k === 'R' ? 'r' : 'b');
@@ -1028,7 +1113,7 @@ function flushCommands(){
     }
     if (p.h.length){
       const before = m.hp;
-      m.hp = Math.min(m.maxHp, m.hp + p.h.length * m.maxHp * .008);
+      m.hp = Math.min(m.maxHp, m.hp + p.h.length * m.maxHp * HEAL_PCT);
       if (m.hp > before){ burstAt(pos, '#59ff8c'); popup(pos, '+' + fmt(m.hp - before) + ' HP', 'heal'); sfx.heal(); }
       toast(`💚 ${short(p.h[0].nickname)}${p.h.length > 1 ? ' +' + (p.h.length - 1) : ''} healed ${t.label}`, k === 'R' ? 'r' : 'b');
       p.h = [];
@@ -1045,21 +1130,23 @@ function scheduleFlush(){ if (!flushTimer) flushTimer = setTimeout(() => { flush
 
 // Comment attacks don't wait behind gift animations: the damage lands as soon as the
 // ball arrives (~0.2s), even while other attacks are still animating.
-function quickVolley(k, users){
+// opts.cpu: a hit by the CPU opponent (never critical, no MVP credit, opts.pct of max HP).
+function quickVolley(k, users, opts = {}){
   if (koPending) return;
   const att = teams[k], def = teams[other(k)], am = att.mon, dm = def.mon;
-  if (dm.hp <= 0) return;
+  if (dm.hp <= 0 || am.hp <= 0) return;
   const hits = users.length, T = TYPES[am.type];
-  const crit = Math.random() < .1;
-  const dmg = Math.max(1, Math.round(hits * dm.maxHp * .012 * (crit ? 2 : 1) * (0.9 + Math.random() * .2)));
+  const crit = !opts.cpu && Math.random() < .1;
+  const pct = opts.cpu ? opts.pct : hits * commentPct;
+  const dmg = Math.max(1, Math.round(dm.maxHp * pct * (crit ? 2 : 1) * dmgMult() * (0.9 + Math.random() * .2)));
   const absorbed = Math.min(def.shield, dmg);
   def.shield -= absorbed;
   dm.hp = Math.max(0, dm.hp - (dmg - absorbed));
-  for (const u of users){
+  if (!opts.cpu) for (const u of users){
     const rec = att.dmg.get(u.user) || { nickname:u.nickname, dmg:0 };
     rec.dmg += dmg / hits; rec.nickname = u.nickname; att.dmg.set(u.user, rec);
   }
-  if (!busy){
+  if (!busy && !(opts.cpu && Date.now() - lastTipAt < 2500)){
     const names = [...new Set(users.map(u => short(u.nickname)))];
     say(`${esc(names.slice(0, 2).join(', '))}${names.length > 2 ? ` +${names.length - 2}` : ''}: ${teamSpan(k, am.name)} used <b>${T.moves[0].toUpperCase()}</b>!${hits > 1 ? ` <span class="gold">×${hits}</span>` : ''}`);
   }
@@ -1074,11 +1161,93 @@ function quickVolley(k, users){
     sfx.hit(0); if (crit) sfx.crit();
     renderHp(def); renderBoards();
   }, 200);
-  markActive();
-  if (dm.hp <= 0 && !koPending){ koPending = true; queue.unshift({ kind:'ko', winner:k }); setTimeout(pump, 250); }
+  if (!opts.cpu) markActive();
+  if (dm.hp <= 0 && !koPending){ koStart(); queue.unshift({ kind:'ko', winner:k }); setTimeout(pump, 250); }
 }
 
-window.monsterBattle = { handleEvent }; // for an Electron/desktop wrapper or devtools
+/* ================= CPU opponent / attract mode ================= */
+// Quiet LIVE (no comment, gift, like, share or follow for 10s): the CPU plays both sides
+// gently so the battle keeps moving. If only one team has active viewers, the CPU plays
+// the other team at a modest pace. When both teams have active viewers, the CPU stops.
+const REAL_EVENTS = new Set(['comment', 'gift', 'like', 'share', 'follow']);
+const CPU = { mode:'off', next:0, side:'B' };
+const CPU_USER = { user:'__cpu__', nickname:'🤖 CPU' };
+const CPU_IDLE_MS = 10000, CPU_TEAM_ACTIVE_MS = 30000;
+const CPU_ATTRACT_PCT = .055, CPU_SOLO_FACTOR = .4; // attract hit (of max HP); solo hit (share of a comment hit)
+let lastReal = Date.now(), lastTipAt = 0;
+function realEvent(user){ lastReal = Date.now(); if (user) lastSeen.set(user, lastReal); }
+function teamActive(k){
+  const since = Date.now() - CPU_TEAM_ACTIVE_MS;
+  for (const u of teams[k].members) if ((lastSeen.get(u) || 0) >= since) return true;
+  return false;
+}
+function cpuMode(){
+  if (!settings.cpu) return 'off';
+  const r = teamActive('R'), b = teamActive('B');
+  if (Date.now() - lastReal >= CPU_IDLE_MS) return 'attract';
+  if (r === b) return 'off';  // both teams active (or nobody on a team yet)
+  return r ? 'B' : 'R';       // the team the CPU plays
+}
+function cpuSay(html){ if (!busy) say(`<b>🤖 CPU</b> · ${html}`); }
+function cpuShield(k){
+  const t = teams[k];
+  t.shield = Math.min(t.mon.maxHp * SHIELD_CAP, t.shield + t.mon.maxHp * .02);
+  popup(center(t.el.mon), '🛡 +' + fmt(t.mon.maxHp * .02), 'shield'); renderHp(t);
+  cpuSay(`${teamSpan(k, t.mon.name)} raised a shield!`);
+}
+function cpuHeal(k){
+  const t = teams[k], m = t.mon, before = m.hp;
+  m.hp = Math.min(m.maxHp, m.hp + m.maxHp * .02);
+  if (m.hp > before){ const pos = center(t.el.mon); burstAt(pos, '#59ff8c'); popup(pos, '+' + fmt(m.hp - before) + ' HP', 'heal'); }
+  renderHp(t);
+  cpuSay(`${teamSpan(k, m.name)} caught its breath!`);
+}
+// One CPU step if it is due (force: act now). Returns the current mode.
+function cpuTick(force){
+  const mode = CPU.mode = cpuMode();
+  if (mode === 'off' || koPending || teams.R.mon.hp <= 0 || teams.B.mon.hp <= 0) return mode;
+  const now = Date.now();
+  if (!force && now < CPU.next) return mode;
+  if (mode === 'attract'){
+    CPU.next = now + 2000 + Math.random() * 2000;
+    const k = CPU.side = other(CPU.side), r = Math.random(), m = teams[k].mon;
+    if (r < .12) cpuShield(k);
+    else if (r < .22 && m.hp < m.maxHp * .9) cpuHeal(k);
+    else quickVolley(k, [CPU_USER], { cpu:true, pct:CPU_ATTRACT_PCT });
+  } else {
+    CPU.next = now + 2500 + Math.random() * 1000;   // about one hit every 3s
+    quickVolley(mode, [CPU_USER], { cpu:true, pct:commentPct * CPU_SOLO_FACTOR });
+  }
+  return mode;
+}
+setInterval(() => cpuTick(), 250);
+
+// Round clock: counts down while someone is on a team; at 0, OVERTIME doubles all damage.
+setInterval(() => {
+  const now = Date.now(), dt = now - clock.last; clock.last = now;
+  const paused = koPending || (!teams.R.members.size && !teams.B.members.size);
+  if (settings.roundSecs > 0 && !clock.overtime && !paused){
+    clock.left = Math.max(0, clock.left - dt);
+    if (clock.left <= 0){
+      clock.overtime = true;
+      toast('⏱ OVERTIME! All damage ×2');
+      if (!busy) say(`<span class="gold">⏱ OVERTIME!</span> All damage <b>×2</b> until a knockout!`);
+    }
+  }
+  renderClock();
+}, 250);
+
+window.monsterBattle = { handleEvent, cpuTick: () => cpuTick(true), // for an Electron/desktop wrapper, devtools and tests
+  debug: {
+    state: () => ({ round, koHits, commentPct, cpu:CPU.mode, clockLeft:clock.left, overtime:clock.overtime, koPending,
+      hp:{ R:teams.R.mon.hp, B:teams.B.mon.hp }, maxHp:{ R:teams.R.mon.maxHp, B:teams.B.mon.maxHp }, shield:{ R:teams.R.shield, B:teams.B.shield },
+      score:{ R:teams.R.score, B:teams.B.score }, active:activeViewers(), players:players.size, queue:queue.length }),
+    setClockLeft: ms => { clock.left = ms; clock.overtime = false; },
+    setHp: (k, hp) => { teams[k].mon.hp = hp; renderHp(teams[k]); },
+    setLastReal: t => { lastReal = t; },
+    prune: now => pruneMaps(now),
+    sizes: () => ({ players:players.size, lastCmd:lastCmd.size, lastShare:lastShare.size, lastReq:music.lastReq.size, lastSeen:lastSeen.size, shieldLast:shieldLast.size }),
+  } };
 
 /* ================= song requests (YouTube) ================= */
 // Viewers comment "!req <title>". The local bridge searches YouTube; songs play one after
@@ -1238,9 +1407,23 @@ setInterval(() => {
     AFK_LINES[0] = `Comment ${teamSpan('R','1')} for ${teamSpan('R',teams.R.label)} or ${teamSpan('B','2')} for ${teamSpan('B',teams.B.label)}!`;
     AFK_LINES[2] = `Every ${settings.powerGoal} team commands charge a <span class="gold">⚡ POWER move</span>!`;
     AFK_LINES[3] = `Tap the screen ❤ — every ${settings.likesPerAttack} likes is a free attack!`;
-    say(AFK_LINES[afkIdx++ % AFK_LINES.length]);
+    say(AFK_LINES[afkIdx++ % AFK_LINES.length]); lastTipAt = Date.now();
   }
 }, 4500);
+
+/* ================= housekeeping ================= */
+// Per-viewer maps would grow all stream long: drop entries nobody needs any more.
+function pruneMaps(now = Date.now()){
+  for (const [u, t] of lastCmd) if (now - t > 60000) lastCmd.delete(u);
+  for (const [u, t] of lastShare) if (now - t > 30000) lastShare.delete(u);
+  for (const [u, t] of music.lastReq) if (now - t > 30000) music.lastReq.delete(u);
+  for (const [u, s] of shieldLast) if (now - s.t > SHIELD_DECAY_MS) shieldLast.delete(u);
+  let changed = false;
+  for (const [u, p] of players) if (now - (lastSeen.get(u) || 0) > 30 * 60000){ players.delete(u); teams[p.team].members.delete(u); changed = true; }
+  for (const [u, t] of lastSeen) if (now - t > 30 * 60000) lastSeen.delete(u);
+  if (changed){ renderTeamMeta(teams.R); renderTeamMeta(teams.B); }
+}
+setInterval(pruneMaps, 60000);
 
 /* ================= TikFinity ================= */
 // TikFinity Desktop serves live events on this local WebSocket as {event, data},
@@ -1257,7 +1440,7 @@ function fromTikFinity(msg){
   if (ev === 'gift'){
     const g = d.giftDetails || d.gift || {};
     const giftType = d.giftType ?? g.giftType ?? g.gift_type;
-    if (giftType === 1 && d.repeatEnd === false) return null; // count streak gifts once, when the streak ends
+    if (giftType === 1 && (d.repeatEnd === false || d.repeatEnd === 0)) return null; // count streak gifts once, when the streak ends
     return { type:'gift', ...base, coins:Number(d.diamondCount ?? g.diamondCount ?? 1) || 1,
              repeat:Number(d.repeatCount ?? 1) || 1, giftName:String(d.giftName ?? g.giftName ?? 'Gift'),
              image:String(d.giftPictureUrl ?? (g.giftImage && g.giftImage.url && g.giftImage.url[0]) ?? '') };
@@ -1400,9 +1583,13 @@ powIn.value = settings.powerGoal; cdIn.value = settings.cmdCooldown;
 powIn.onchange = () => { settings.powerGoal = Math.max(5, +powIn.value || 30); saveSettings(); renderTeamMeta(teams.R); renderTeamMeta(teams.B); };
 cdIn.onchange = () => { settings.cmdCooldown = Math.max(0, +cdIn.value || 0); saveSettings(); };
 const hpIn = $('#setHp'), dpcIn = $('#setDpc'), lkIn = $('#setLikes'), sndIn = $('#setSound');
-hpIn.value = settings.baseHp; dpcIn.value = settings.dmgPerCoin; lkIn.value = settings.likesPerAttack; sndIn.checked = settings.sound;
+hpIn.value = settings.baseHp; dpcIn.value = settings.giftStrength; lkIn.value = settings.likesPerAttack; sndIn.checked = settings.sound;
 hpIn.onchange = () => { settings.baseHp = Math.max(50, +hpIn.value || 1000); saveSettings(); };
-dpcIn.onchange = () => { settings.dmgPerCoin = Math.max(1, +dpcIn.value || 8); saveSettings(); renderGiftGuide(); };
+dpcIn.onchange = () => { settings.giftStrength = Math.min(5, Math.max(.1, +dpcIn.value || 1)); dpcIn.value = settings.giftStrength; saveSettings(); renderGiftGuide(); };
+const roundIn = $('#setRound'), cpuIn = $('#setCpu');
+roundIn.value = settings.roundSecs; cpuIn.checked = settings.cpu;
+roundIn.onchange = () => { const v = Math.round(+roundIn.value || 0); settings.roundSecs = v > 0 ? Math.max(30, v) : 0; roundIn.value = settings.roundSecs; saveSettings(); resetClock(); renderClock(); };
+cpuIn.onchange = () => { settings.cpu = cpuIn.checked; saveSettings(); };
 lkIn.onchange = () => { settings.likesPerAttack = Math.max(10, +lkIn.value || 100); saveSettings(); renderTeamMeta(teams.R); renderTeamMeta(teams.B); };
 sndIn.onchange = () => { settings.sound = sndIn.checked; saveSettings(); };
 $('#resetBtn').onclick = () => { teams.R.score = teams.B.score = 0; round = 0; nextRound(); say('Scores reset. A fresh battle begins!'); };
@@ -1431,6 +1618,7 @@ if (window.desktop){
 }
 
 /* ================= boot ================= */
+setDifficulty(); resetClock();
 newMonster(teams.R); newMonster(teams.B); applyNames(); renderGiftGuide(); renderMusic();
 renderTeamMeta(teams.R); renderTeamMeta(teams.B); renderBoards(); renderScore();
 say(`Kick-off! ${teamSpan('R', teams.R.mon.name)} vs ${teamSpan('B', teams.B.mon.name)}!`);
