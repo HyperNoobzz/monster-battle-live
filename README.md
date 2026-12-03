@@ -152,6 +152,17 @@ npm run dist:mac     # macOS .app in dist/ (on a Mac)
 | `bridge/bridge.js` | Local server: serves the game over HTTP, connects to TikTok LIVE, searches YouTube |
 | `desktop/` | Electron app (window, menu, preload) |
 | `.github/workflows/build-apps.yml` | Builds the Windows and Mac apps and publishes a release on every push to `main` |
+| `tools/playtest-bot.js` | Playtest bot (see below) |
+
+### Playtest bot
+
+A simulated LIVE audience (lurkers, attackers, spammers, gifters, song requesters, hostile input…) plays the real game through the bridge in headless Chromium and checks invariants: HP and score consistency, fan counts, attack reaction time, stuck rounds and banners, song queue progress, XSS, memory. It needs Playwright with Chromium (not an app dependency):
+
+```
+NODE_PATH="$(npm root -g)" npm run playtest -- --seed 42     # 3 minutes; --fast for 1 minute
+```
+
+The report goes to `playtest-report/<timestamp>/report.md`; the exit code is 1 if anything broke. Options and the list of checks: [tools/README.md](tools/README.md).
 
 ## Notes
 
