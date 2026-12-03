@@ -27,8 +27,9 @@ const other = k => (k === 'R' ? 'B' : 'R');
 const TOKEN = /\[r(\d+)\]/;
 
 class Checker {
-  constructor({ phase, songSeconds, startedAt }) {
+  constructor({ phase, songSeconds, startedAt, player = 'good' }) {
     this.phaseOf = phase;               // () => current phase name
+    this.player = player;
     this.songSeconds = songSeconds;
     this.violations = [];
     this.byType = new Map();
@@ -260,12 +261,15 @@ class Checker {
       else if (now - req.t > LIMITS.songStartMs) { req.checkedStart = true; this.violate('song-not-started', `[r${req.token}] "${req.q}" requested on an idle player is not playing after ${LIMITS.songStartMs}ms (now: ${s.songNow.slice(0, 60)})`); }
     }
     // The same song must not stay on "now playing" much longer than its length.
+    // The "stuck" fake player never reports errors, so a blocked video just plays there: the game
+    // cannot tell, and only the ordinary song length limit applies.
     const cur = this.songs.current;
     if (cur != null) {
       const req = this.songs.requests.get(cur), age = now - this.songs.since;
-      const limit = req && req.kind === 'blocked' ? LIMITS.blockedLingerMs : sec + LIMITS.songSlackMs;
+      const blocked = req && req.kind === 'blocked' && this.player !== 'stuck';
+      const limit = blocked ? LIMITS.blockedLingerMs : sec + LIMITS.songSlackMs;
       this.episode('song-' + cur + '-' + this.songs.since, age > limit, 0,
-        () => this.violate(req && req.kind === 'blocked' ? 'blocked-song-lingers' : 'song-stuck', `[r${cur}] has been "now playing" for ${age}ms (song length ${sec}ms)${s.songNext ? '; up next: ' + s.songNext.replace(/\s+/g, ' ').slice(0, 60) : ''}`));
+        () => this.violate(blocked ? 'blocked-song-lingers' : 'song-stuck', `[r${cur}] has been "now playing" for ${age}ms (song length ${sec}ms)${s.songNext ? '; up next: ' + s.songNext.replace(/\s+/g, ' ').slice(0, 60) : ''}`));
     }
     // Ignored requests must not show up in "up next" either.
     for (const m of (s.songNext || '').matchAll(/\[r(\d+)\]/g)) {
@@ -303,6 +307,7 @@ class Checker {
       songs: {
         requested: this.songs.requests.size,
         played: [...this.songs.requests.values()].filter(r => r.playedAt).length,
+        playedByKind: [...this.songs.requests.values()].filter(r => r.playedAt).reduce((o, r) => (o[r.kind] = (o[r.kind] || 0) + 1, o), {}),
         byKind: [...this.songs.requests.values()].reduce((o, r) => (o[r.kind] = (o[r.kind] || 0) + 1, o), {}),
       },
       groups: [...this.byType.values()].sort((a, b) => b.count - a.count),

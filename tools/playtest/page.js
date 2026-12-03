@@ -28,8 +28,9 @@ const SEL = {
   settingsPanel: '#sim',
 };
 
-// 1x1 transparent PNG for gift pictures, avatars and song covers.
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+// 1x1 transparent PNG for gift pictures, avatars and song covers (the old one was half-opaque
+// blue, which drew blue squares in the gift guide and looked like a game glitch).
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==', 'base64');
 
 // Fake YouTube IFrame API. "good": plays each video for `songSeconds` and reports
 // playing / ended like YouTube does; ids starting with BLOCKED fail with error 150.
@@ -132,6 +133,22 @@ function installProbe(SEL) {
   return true;
 }
 
+// Low-HP mode (--hp below 1000). Damage is a share of max HP, so the Base HP setting alone no
+// longer shortens rounds; instead each player starts every round at `frac` of max HP (through
+// the game's debug hook), so a round needs about `frac` of the usual hits. The round tag
+// changes inside nextRound(), and the observer runs before the game's next step.
+function installLowHp([SEL, frac]) {
+  const dbg = window.monsterBattle && window.monsterBattle.debug;
+  if (!dbg || !(frac < 1) || window.__botLowHp) return false;
+  window.__botLowHp = true;
+  const trim = () => { const s = dbg.state(); for (const k of ['R', 'B']) if (s.hp[k] > 0 && s.hp[k] === s.maxHp[k]) dbg.setHp(k, Math.max(1, Math.round(s.maxHp[k] * frac))); };
+  const el = document.querySelector(SEL.round), num = () => (/ROUND\s+(\d+)/i.exec(el.textContent) || [])[1]; // the tag also shows the clock
+  let last = num();
+  new MutationObserver(() => { const r = num(); if (r !== last) { last = r; trim(); } }).observe(el, { childList: true, subtree: true, characterData: true });
+  trim();
+  return true;
+}
+
 // One read of everything the invariants need, done atomically in the page.
 function snapshot(SEL) {
   const q = (s, root) => (root || document).querySelector(s);
@@ -161,4 +178,4 @@ function snapshot(SEL) {
   };
 }
 
-module.exports = { SEL, installRoutes, installProbe, snapshot };
+module.exports = { SEL, installRoutes, installProbe, installLowHp, snapshot };

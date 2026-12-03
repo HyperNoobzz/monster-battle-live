@@ -16,7 +16,7 @@ const fs = require('fs');
 const net = require('net');
 const { execSync } = require('child_process');
 const { createBridge } = require('../bridge/bridge');
-const { SEL, installRoutes, installProbe, snapshot } = require('./playtest/page');
+const { SEL, installRoutes, installProbe, installLowHp, snapshot } = require('./playtest/page');
 const { makeRng, SONG_TITLES, SONG_PREFIX, NASTY, PERSONAS, newViewer, Model } = require('./playtest/audience');
 const { Checker, parseFans } = require('./playtest/checks');
 const { writeReport, printSummary } = require('./playtest/report');
@@ -26,7 +26,7 @@ const SNAPSHOT_MS = 500, HEAP_SAMPLE_MS = 10000, HEAP_LIMIT_MB = 30, DOM_NODE_GR
 
 /* ---------------- options ---------------- */
 function parseArgs(argv) {
-  const o = { minutes: null, seed: null, viewers: 50, headed: false, fast: false, only: null, player: 'good', hp: null, songSeconds: null, out: 'playtest-report', appDir: null };
+  const o = { minutes: null, seed: null, viewers: 50, headed: false, fast: false, only: null, player: 'good', hp: null, songSeconds: null, out: 'playtest-report', appDir: null, shotEvery: 0 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], val = () => argv[++i];
     if (a === '--minutes') o.minutes = Number(val());
@@ -39,6 +39,7 @@ function parseArgs(argv) {
     else if (a === '--hp') o.hp = Number(val());
     else if (a === '--song-seconds') o.songSeconds = Number(val());
     else if (a === '--out') o.out = val();
+    else if (a === '--shot-every') o.shotEvery = Number(val()); // also take a screenshot every n seconds (for visual review)
     else if (a === '--app-dir') o.appDir = path.resolve(val()); // serve another index.html (to test the bot itself)
     else if (a === '-h' || a === '--help') { console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 13).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exit(0); }
     else throw new Error('unknown option ' + a);
@@ -278,7 +279,7 @@ async function main(opts) {
   const phases = phasePlan(opts);
   let phase = 'setup';
   const startedAt = Date.now();
-  const checker = new Checker({ phase: () => phase, songSeconds: opts.songSeconds, startedAt });
+  const checker = new Checker({ phase: () => phase, songSeconds: opts.songSeconds, startedAt, player: opts.player });
   let shotN = 0, shotChain = Promise.resolve();
   checker.onScreenshot = v => (shotChain = shotChain.then(async () => {
     const file = path.join(shotDir, `${String(++shotN).padStart(3, '0')}-${v.type}.png`);
@@ -297,6 +298,7 @@ async function main(opts) {
   await page.goto(`http://127.0.0.1:${port}/?ws=ws://127.0.0.1:${port}`);
   await page.waitForSelector(SEL.round);
   await page.evaluate(installProbe, SEL);
+  if (opts.hp < 1000 && !(await page.evaluate(installLowHp, [SEL, opts.hp / 1000]))) throw new Error('--hp below 1000 needs window.monsterBattle.debug.setHp in the game');
 
   // Make sure events flow end to end before the run: a hello comment must reach the
   // ⚙ panel's comment log.
@@ -343,11 +345,17 @@ async function main(opts) {
     }
   })();
   // The streamer opens the ⚙ panel now and then (renders the comment log with viewer input).
+  // Optional periodic screenshots (shots/t<seconds>-<phase>.png) to look for visual glitches.
+  const shotTimer = opts.shotEvery > 0 && setInterval(() => {
+    const file = path.join(shotDir, `t${String(Math.round((Date.now() - startedAt) / 1000)).padStart(4, '0')}-${phase}.png`);
+    shotChain = shotChain.then(() => page.screenshot({ path: file, timeout: 5000 })).catch(() => {});
+  }, opts.shotEvery * 1000);
   const panelTimer = setInterval(() => { page.keyboard.press('s').then(() => sleep(4000)).then(() => page.keyboard.press('s')).catch(() => {}); }, 45000);
 
   console.log(`[bot] seed ${opts.seed}: ${phases.map(p => `${p.name} ${Math.round(p.ms / 1000)}s`).join(' → ')} (game on port ${port})`);
   await audience.play(phases, ph => { phase = ph.name; console.log(`[bot] ${((Date.now() - startedAt) / 1000).toFixed(0).padStart(4)}s phase ${ph.name}`); });
   clearInterval(panelTimer);
+  if (shotTimer) clearInterval(shotTimer);
 
   // Drain: no new events; wait until gifts are all thanked and the song queue is done.
   phase = 'drain';

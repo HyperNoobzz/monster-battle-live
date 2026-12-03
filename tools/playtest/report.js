@@ -42,7 +42,7 @@ function buildMarkdown(r, dir) {
   for (const [ph, lens] of Object.entries(s.rounds.lengthsSecByPhase)) L.push(`- ${ph}: ${lens.map(x => x + 's').join(', ')}`);
   L.push('');
 
-  L.push('## Songs', '', `${s.songs.requested} requests (${Object.entries(s.songs.byKind).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}), ${s.songs.played} became "now playing".`, '');
+  L.push('## Songs', '', `${s.songs.requested} requests (${Object.entries(s.songs.byKind).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}), ${s.songs.played} became "now playing"${Object.keys(s.songs.playedByKind || {}).length ? ` (${Object.entries(s.songs.playedByKind).map(([k, v]) => `${k} ${v}`).join(', ')})` : ''}. Not-found and too-soon requests never play; a blocked request shows briefly while the game tries each result.`, '');
 
   const h = r.heap;
   L.push('## Memory', '');

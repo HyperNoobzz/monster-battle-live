@@ -7,7 +7,7 @@ if there was at least one.
 ```
 NODE_PATH="$(npm root -g)" node tools/playtest-bot.js              # 3 minutes, random seed
 NODE_PATH="$(npm root -g)" node tools/playtest-bot.js --seed 42    # reproducible audience
-NODE_PATH="$(npm root -g)" node tools/playtest-bot.js --fast       # 1 minute, base HP 300, 4s songs
+NODE_PATH="$(npm root -g)" node tools/playtest-bot.js --fast       # 1 minute, --hp 300 (more rounds), 4s songs
 npm run playtest -- --seed 42 --only attacker,nasty
 ```
 
@@ -22,12 +22,13 @@ local `playwright` if there is one, otherwise the global install (`npm root -g`)
 | `--minutes <n>` | 3 (1 with `--fast`) | Length of the audience schedule (a drain of up to 60s follows) |
 | `--seed <n>` | time-based | Seeds the audience (who arrives, what they type, when). The game's own randomness (crits, tie-breaks) is not seeded |
 | `--viewers <n>` | 50 | Burst size; the "small" phase is a fifth to a tenth of it |
-| `--fast` | off | Shorter phases, base HP 300 (more rounds), 4s songs |
+| `--fast` | off | Shorter phases, `--hp 300` (more rounds), 4s songs |
 | `--only <a,b>` | all | Only these personas |
 | `--player good\|stuck` | good | Fake YouTube player: `good` reports playing/ended; `stuck` never fires events (tests the watchdog) |
-| `--hp <n>` | 1000 (300 fast) | Base HP setting for the game |
+| `--hp <n>` | 1000 (300 fast) | Base HP setting for the game. Damage is a share of max HP, so below 1000 the bot also starts each player at n/1000 of max HP every round (via `monsterBattle.debug.setHp`): `--hp 150` needs about 15% of the usual hits, so many knockouts |
 | `--song-seconds <n>` | 8 (4 fast) | Length of each fake song |
 | `--headed` | off | Show the browser |
+| `--shot-every <s>` | off | Also save a screenshot every s seconds to `shots/` (for looking at the layout under load) |
 | `--out <dir>` | `playtest-report` | Where reports go |
 | `--app-dir <dir>` | repo root | Serve `index.html` from another folder (to test the bot against a modified game) |
 
@@ -73,7 +74,7 @@ local `playwright` if there is one, otherwise the global install (`npm root -g`)
 | `round-jump` | Round number skipped |
 | `fx-overflow`, `toast-overflow` | `#fx` ≥ 60 or `#toasts` ≥ 6 children |
 | `song-not-started`, `song-slow-start` | A request on an idle player was not "now playing" within 5s |
-| `song-stuck`, `blocked-song-lingers` | A song stayed on "now playing" longer than its length + 6s (blocked: 4s) |
+| `song-stuck`, `blocked-song-lingers` | A song stayed on "now playing" longer than its length + 6s (blocked: 4s; with `--player stuck` blocked videos play like any other, since that player reports no errors) |
 | `song-should-not-play` | A too-soon or not-found request showed in "now playing" / "up next" |
 | `song-never-played` | An accepted request never played (checked after the drain) |
 | `gift-accounting` | Gift thank-yous ("Thanks" toasts under 30 coins plus "Thank you" pills/ribbons in `#thanks`) ≠ gifts sent (streaks count once) |
