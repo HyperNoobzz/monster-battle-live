@@ -3,7 +3,7 @@
 **An interactive TikTok LIVE game.** Viewers pick a side in the comments (RONALDO or MESSI), then attack, defend and heal by commenting. Gifts trigger bigger moves, and viewers can request songs with `!req`.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="GOAT Battle Live: scoreboard, two cartoon strikers on a football pitch, how-to-play and gift cards" width="360">
+  <img src="docs/screenshot.png" alt="GOAT Battle Live: scoreboard, two cartoon strikers on a football pitch, controls strip, tips and gift cards" width="360">
 </p>
 
 ## Download
@@ -22,7 +22,7 @@ These links always point to the newest version. All versions are on the [Release
    - Windows: klik dua kali file `.exe`. Kalau muncul "Windows protected your PC", klik **More info**, lalu **Run anyway**.
    - Mac: klik dua kali file `.zip`, lalu seret **Monster Battle Live** ke **Applications**. Saat pertama dibuka, buka **System Settings → Privacy & Security** dan klik **Open Anyway**.
 2. **Mulai LIVE** di TikTok LIVE Studio.
-3. Di game, tekan **S** (atau ⚙), ketik **username TikTok** kamu, lalu klik **Go live**. Pojok atas berubah jadi `LIVE @username`.
+3. Di game, tekan **S** (atau menu **Game → Settings & Simulator**), ketik **username TikTok** kamu, lalu klik **Go live**. Pojok atas berubah jadi `LIVE @username`.
 4. Tekan **S** lagi untuk menutup panel. Di LIVE Studio, tambahkan **Window Capture** dan pilih jendela **Monster Battle Live**.
 5. Pastikan **audio komputer** ikut masuk ke live supaya lagu dari `!req` terdengar oleh penonton.
 
@@ -65,7 +65,7 @@ The **Gifts** card shows each gift's picture, coins, effect and approximate dama
 
 ### Song requests (`!req`)
 
-The game searches YouTube for the title and plays **the audio only**. The **Now playing** card shows the cover, title, who requested it, a progress bar and the next songs.
+The game searches YouTube for the title and plays **the audio only**. The **Now playing** strip shows the cover, title, who requested it, how many songs are queued and a progress bar; it is hidden while no song plays or waits.
 
 - One request per viewer every 30 s, at most 2 waiting per viewer, 15 in the queue.
 - Videos shorter than 30 s or longer than 10 min are skipped. If a video can't be played outside YouTube, the next search result is tried.
@@ -92,7 +92,7 @@ xattr -cr "/Applications/Monster Battle Live.app"
 ```
 
 ### App window
-The **Window** menu has *Always on top*, *Full screen* (F11) and sizes up to 1080×1920. Press **S** to show or hide the ⚙ panel; it is never part of the game picture once closed.
+The **Window** menu has *Always on top*, *Full screen* (F11) and sizes up to 1080×1920. Open the ⚙ panel with the **S** key or **Game → Settings & Simulator**; press **S** again to close it. The app has no ⚙ button, so nothing of the panel is captured once it is closed.
 
 ---
 
@@ -116,11 +116,19 @@ The panel also has simulator buttons (fake viewers, comments, gifts, likes, song
 
 ## Screen layout
 
-The 9:16 screen is laid out around TikTok's phone view, where TikTok draws its own UI over the stream:
-- **Top:** logo and connection status only (TikTok shows the host name and viewer count there).
-- **Middle:** scoreboard, battle message, the pitch with both players and their HP boxes.
-- **Bottom-right:** *How to play* and *Gifts* cards (TikTok leaves this area free).
-- **Bottom-left:** *Now playing* music card; TikTok's comments appear over this area.
+The 9:16 screen (540×960 points, captured at 1080×1920) is laid out around TikTok's phone view, where TikTok draws its own UI over the stream and a phone shows the stream at about 0.72× of these points. Text is never smaller than 12 points in the pixel font or 14 points in the body font (13 for small secondary text).
+
+| Area | Position (points) | What is there |
+|---|---|---|
+| Top | y 0–110 | Logo and connection status only; TikTok shows the host name and viewer count here |
+| Scoreboard | y 118–158 | Team names, scores, round |
+| Battle message | y 162–216 | What just happened, at most two lines |
+| Pitch | y 222–552 | Both players with their HP boxes (team, level, fans, HP, ❤ likes and ⚡ power meters, top damage dealer). A team with no fans shows *Comment 1/2 to join* next to its player. Joins, shields and heals appear as small notes on the right; gifts of 30+ coins get a thank-you bar with the gift's picture at the bottom of the pitch (100+ coins: full-width gold ribbon). *⚡ HYPE* at the top shows when many actions are queued |
+| Controls strip | y 556–588 | Comment **1** / **2** to join, **A** / **D** / **H** |
+| Right column | x 372–534, y 596–860 | *More ways* (power, likes, share, songs) and *Gifts* cards; TikTok leaves this area free |
+| Lower left | y 596–650 | Compact *Now playing* strip, only while a song plays or is queued; TikTok's comments appear over this area |
+
+Turn on **Show TikTok screen zones** in ⚙ to see the covered areas while setting up.
 
 ---
 
@@ -135,7 +143,7 @@ The 9:16 screen is laid out around TikTok's phone view, where TikTok draws its o
    node bridge.js YOUR_TIKTOK_USERNAME
    ```
    Then open `http://localhost:8080/`. The bridge serves the game and relays comments, gifts, likes, shares and song searches. Song requests need this `http://localhost:8080/` address.
-3. In OBS or TikTok LIVE Studio, add a Browser Source with `http://localhost:8080/?clean` at 1080×1920 (`?clean` hides the ⚙ button).
+3. In OBS or TikTok LIVE Studio, add a Browser Source with `http://localhost:8080/?clean` at 1080×1920 (`?clean` hides the ⚙ button; press **S** in the page to open the panel).
 
 ## Development
 
