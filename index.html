@@ -1245,6 +1245,7 @@ function updateSpeedTag(){
 
 /* ================= fx helpers ================= */
 const field = $('#field'), fx = $('#fx');
+const FX_BUSY = 36; // above this many effects on the pitch, decorations (extra balls, bursts, rings) are skipped
 function center(el){ const f = field.getBoundingClientRect(), r = el.getBoundingClientRect(), s = f.width / 540;
   return { x:(r.left + r.width / 2 - f.left) / s, y:(r.top + r.height / 2 - f.top) / s }; }
 function addFx(cls, x, y, style, html){
@@ -1253,7 +1254,8 @@ function addFx(cls, x, y, style, html){
   fx.appendChild(d); return d;
 }
 async function projectile(from, to, colors, tier){
-  const n = tier === 0 ? 1 : tier === 1 ? 3 : tier === 2 ? 6 : 10;
+  // a busy pitch (big streaks now reach the ULTRA tier) gets fewer balls: damage numbers matter more
+  const n = Math.max(1, Math.min(tier === 0 ? 1 : tier === 1 ? 3 : tier === 2 ? 6 : 10, FX_BUSY - fx.childElementCount));
   const size = 20 + tier * 10, dur = 230 / speed();
   for (let i = 0; i < n; i++){
     const o = addFx('orb', from.x, from.y, {
@@ -1269,7 +1271,7 @@ async function projectile(from, to, colors, tier){
   }
   await new Promise(r => setTimeout(r, dur));
 }
-function burstAt(p, color){ const b = addFx('burst', p.x, p.y, { background:`radial-gradient(circle, #fff, ${color} 50%, transparent 70%)` }); setTimeout(() => b.remove(), 600); }
+function burstAt(p, color){ if (fx.childElementCount >= FX_BUSY) return; const b = addFx('burst', p.x, p.y, { background:`radial-gradient(circle, #fff, ${color} 50%, transparent 70%)` }); setTimeout(() => b.remove(), 600); }
 // Damage / heal numbers: spawn above the head of the player at p, stay inside the pitch,
 // and show "CRIT" as a small label above the number. In a burst, a number that would land on
 // one still on screen is stacked just below it (numbers rise at the same speed, so they stay
@@ -1399,7 +1401,7 @@ async function doAttack(a){
     const total = a.coins * a.repeat;
     const gname = giftIcon(a.giftName, a.coins) + ' ' + esc(short(a.giftName || 'Gift')) + (a.repeat > 1 ? ` ×${a.repeat}` : '');
     const from0 = center(att.el.mon);
-    const pop = addFx('giftpop', from0.x + (a.team === 'R' ? 0 : -118), from0.y + (a.team === 'R' ? -112 : 12), null, giftIcon(a.giftName, a.coins)); setTimeout(() => pop.remove(), 1400);
+    if (fx.childElementCount < FX_BUSY){ const pop = addFx('giftpop', from0.x + (a.team === 'R' ? 0 : -118), from0.y + (a.team === 'R' ? -112 : 12), null, giftIcon(a.giftName, a.coins)); setTimeout(() => pop.remove(), 1400); }
     say(`${who} · ${gname} <span class="gold">(${fmt(total)} 🪙)</span><br>${t('usedGift', { team:teamSpan(a.team, am.name), move:move.toUpperCase() })}`);
   } else say(t('used', { who, team:teamSpan(a.team, am.name), move:move.toUpperCase(), xs }));
 
@@ -1431,7 +1433,7 @@ async function doAttack(a){
   comboHit(a.team, a.source === 'comment' ? a.hits : 1);
   checkOneMore(a.team);
   if (a.source === 'gift'){
-    const ring = addFx('star-ring', to.x, to.y); setTimeout(() => ring.remove(), 750);
+    if (fx.childElementCount < FX_BUSY){ const ring = addFx('star-ring', to.x, to.y); setTimeout(() => ring.remove(), 750); }
     giftThanks(a);
   }
 
