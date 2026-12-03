@@ -28,6 +28,8 @@ These links always point to the newest version. All versions are on the [Release
 4. Tekan **S** lagi untuk menutup panel. Di LIVE Studio, tambahkan **Window Capture** dan pilih jendela **Monster Battle Live**.
 5. Pastikan **audio komputer** ikut masuk ke live supaya lagu dari `!req` terdengar oleh penonton.
 
+> ⚠️ **Hak cipta musik:** lagu komersial (rekaman asli) yang diputar di LIVE bisa membuat LIVE di-*mute*, diberi peringatan, atau dihentikan oleh TikTok. Akun baru dan akun kecil paling berisiko. Request lagu **aktif secara bawaan**; kalau akunmu masih baru, matikan dulu di ⚙ → **Allow !req song requests**, atau pastikan kamu boleh memutar lagu tersebut.
+
 **Perintah untuk penonton:** `1` atau `2` untuk gabung tim · `A` atau `tendang` · `D` atau `tahan` (perisai) · `H` atau `pulih` (pulihkan HP) · `!req judul lagu` untuk request lagu.
 
 **Semua tulisan di layar sudah berbahasa Indonesia** ("Ketik 1 = gabung RONALDO", "RONDE 2 · 1:12", "RONALDO MENANG!"). Mau bahasa Inggris? Buka ⚙ (tombol **S**) → **Language / Bahasa** → English. Penonton yang masuk disapa otomatis ("👋 Halo Rizky! Ketik 1 atau 2 untuk ikut main"), yang follow dapat pita "❤️ TERIMA KASIH SUDAH FOLLOW", dan penonton setia disambut lagi di live berikutnya ("🔥 Rizky (MVP ×4) kembali!").
@@ -52,7 +54,7 @@ These links always point to the newest version. All versions are on the [Release
 - Every **100 likes** per team = a free attack (3%). A **follow** = a free attack (6%), once per viewer per session. A **share** heals 4% (once per viewer per 30 s, at most 2 share heals waiting per team).
 - Critical hits deal ×2. A knockout wins the round, crowns the team's top damage dealer as **👑 MVP**, and both players come back with a higher level next round.
 - **🔥 COMEBACK:** a team more than 40 points of HP % behind the other deals ×1.5 damage (viewers' attacks only, not the CPU's).
-- After the winner banner comes a **~5 s break** over the pitch: the round's top 3 damage dealers, the score and a *Ronde berikut 5…1* countdown. New viewers can join during it (the break names them).
+- After the winner banner comes a **~5 s break** over the pitch: the round's top 3 damage dealers, the score and a *Ronde berikutnya 5…1* countdown. New viewers can join during it (the break names them).
 - Nothing lands during a knockout or the break: comment attacks are ignored, attacks still in the air and gifts or likes sent meanwhile land at the start of the next round, and heals, shields and POWER wait.
 
 ### Balance, round clock and CPU
@@ -90,6 +92,8 @@ Gift damage is a share of the other player's max HP, from the gift event's total
 The **Gifts** card shows each gift's picture, coins, effect and damage (for example `−40% HP`). The pictures are TikTok's own gift images: each one is learned the first time someone sends that gift, and remembered on that computer. Until then an emoji stands in (🌹 💗 🍩 🎉). Turn the card off with **Show gift guide on screen** in ⚙.
 
 ### Song requests (`!req`)
+
+> ⚠️ **Copyright warning, especially for new accounts.** Song requests are **on by default**. Commercial recordings played on a TikTok LIVE can get the LIVE muted, a warning (strike) on the account, or the LIVE ended. New and small accounts are the most at risk. If your account is new, turn **Allow !req song requests** off in ⚙ until you know the songs are cleared for your LIVE.
 
 The game searches YouTube for the title and plays **the audio only**. The **Now playing** strip shows the cover, title, who requested it, how many songs are queued and a progress bar; it is hidden while no song plays or waits.
 
@@ -158,7 +162,7 @@ The 9:16 screen (540×960 points, captured at 1080×1920) is laid out around Tik
 | Top | y 0–110 | Logo and connection status only; TikTok shows the host name and viewer count here |
 | Scoreboard | y 118–158 | Team names, scores, round |
 | Battle message | y 162–216 | What just happened, at most two lines |
-| Pitch | y 222–552 | Both players with their HP boxes (team, level, fans, HP, ❤ likes and ⚡ power meters, top damage dealer; *⚠ HP KRITIS!* under 20%). A team with no fans shows *Ketik 1/2 · gabung* next to its player; once it has fans, that spot shows *COMBO*, *COMEBACK* and *POWER SIAP*. Big moments share one strip between the two HP boxes (y 342–381), one at a time, so they never cover an HP box: a follow gets a pink ribbon, a gift of 30+ coins a thank-you bar with the gift's picture (100+ coins: full-width gold ribbon); when many gifts wait, the oldest waiting bar becomes a small gold note so every gift is still thanked. After a knockout the banner, then the break (top 3, score, countdown) cover the pitch. Joins, shields, heals and small gifts appear as small notes on the right, just above RED's HP box. *⚡ HYPE* at the top shows when many actions are queued |
+| Pitch | y 222–552 | Both players with their HP boxes (team, level, fans active in the last 5 minutes, HP, ❤ likes and ⚡ power meters, top damage dealer; *⚠ HP KRITIS!* under 20%). A team with no fans shows *Ketik 1/2 · gabung* next to its player; once it has fans, that spot shows *COMBO*, *COMEBACK* and *POWER SIAP*. Big moments share one strip between the two HP boxes (y 342–381), one at a time, so they never cover an HP box: a follow gets a pink ribbon, a gift of 30+ coins a thank-you bar with the gift's picture (100+ coins: full-width gold ribbon); when many gifts wait, the oldest waiting bar becomes a small gold note so every gift is still thanked. After a knockout the banner, then the break (top 3, score, countdown) cover the pitch. Joins, shields, heals and small gifts appear as small notes on the right, just above RED's HP box. *⚡ HYPE* at the top shows when many actions are queued |
 | Controls strip | y 556–588 | Comment **1** / **2** to join, **A** / **D** / **H** |
 | Right column | x 372–534, y 596–860 | *Cara lain* (power, likes, share, songs), taking turns every 10 s with *TOP HARI INI* (session top 3), and the *Gift* card; TikTok leaves this area free |
 | Lower left | y 596–650 | Compact *Now playing* strip, only while a song plays or is queued; TikTok's comments appear over this area |
@@ -211,5 +215,5 @@ The report goes to `playtest-report/<timestamp>/report.md`; the exit code is 1 i
 ## Notes
 
 - **Characters:** original chibi drawings made in code, with no photos, club crests or brand logos. The names refer to real people. If TikTok ever flags that, change them in ⚙.
-- **Music copyright:** commercial songs played on a TikTok LIVE can get the LIVE muted or flagged. Turn song requests off in ⚙ if that happens.
+- **Music copyright:** song requests are on by default, and commercial songs played on a TikTok LIVE can get the LIVE muted, a warning on the account, or the LIVE ended; new accounts are the most at risk. Turn **Allow !req song requests** off in ⚙ on a new account, or as soon as TikTok warns you.
 - **TikTok connection:** uses the unofficial [TikTok-Live-Connector](https://github.com/zerodytrash/TikTok-Live-Connector) library, which signs requests through the Euler Stream service. TikTok can change things that break it; TikFinity is the fallback.

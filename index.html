@@ -463,7 +463,7 @@ body.desktop #sim{bottom:12px;max-height:calc(100vh - 24px)}
   </div>
   <label for="setSongs">Allow !req song requests <input id="setSongs" type="checkbox"></label>
   <label for="setVol">Music volume <input id="setVol" type="range" min="0" max="100" step="5"></label>
-  <div class="note">Songs come from YouTube, audio only. Copyrighted music can get your LIVE muted or flagged by TikTok.</div>
+  <div class="note">Songs come from YouTube, audio only. <b>Copyright:</b> commercial songs can get your LIVE muted, warned or ended by TikTok, most often on new accounts. On a new account, turn song requests off.</div>
   <h3>SUPPORT ATTACKS (not shown on screen)</h3>
   <div class="btns">
     <button data-gift="1">1 🪙</button>
@@ -568,10 +568,10 @@ const I18N = {
     gifts:'GIFT', fxQuick:'Cepat', fxSpecial:'Spesial', fxPower:'Kuat', fxUltra:'ULTRA',
     topToday:'TOP HARI INI', lbFoot:'⚔ Ketik A, masuk TOP!',
     noHits:'Belum ada hit — ketik A!', mvpLine:'👑 {name} · {dmg} dmg', fans:' · {n} fans', hpCrit:'⚠ HP KRITIS!',
-    combo:'COMBO', comeback:'🔥 COMEBACK', powerReady:'⚡ POWER SIAP',
+    combo:'COMBO', comeback:'🔥 COMEBACK', powerReady:'⚡ POWER SIAP', mvHardShot:'Tendangan Keras',
     // battle lines (HTML)
     used:'{who}: {team} pakai <b>{move}</b>!{xs}', usedGift:'{team} pakai <b>{move}</b>!',
-    byLikes:'Like fans {team}', byFollow:'Follow {name}', byPower:'⚡ POWER chat {team}',
+    byLikes:'Like dari fans {team}', byFollow:'❤️ Follow dari {name}', byPower:'⚡ POWER chat {team}',
     critSuper:'<span class="gold">💥 Tendangan kritis!</span> Sangat efektif!', crit:'<span class="gold">💥 Tendangan kritis! ×2</span>', superEff:'Sangat efektif!',
     volleyCrit:'<span class="gold">💥 Kritis ×2!</span>',
     healShare:'🔁 {name} membagikan LIVE! {team} pulih!', koOut:'{team} KO!', winRound:'{team} menang ronde {n}! {mvp}', mvpTag:'👑 MVP <b>{name}</b>',
@@ -593,13 +593,13 @@ const I18N = {
     // toasts (plain text)
     tJoin:'{name} gabung {team}!', tJoinMany:'+{n} gabung {team}!', tSwitch:'{name} pindah ke {team}!', tPlaced:'{name} masuk tim {team}!',
     tGift:'⭐ Terima kasih {name}! {coins} 🪙', thxTitle:'Terima kasih <b>{name}</b>!', thxSub:'{gift} · {coins} 🪙 untuk {team}',
-    tPower:'⚡ Chat {team} mengisi POWER!', tDefend:'🛡 {name} menahan untuk {team}', tHeal:'💚 {name} memulihkan {team}',
+    tPower:'⚡ Chat {team} mengisi POWER!', tDefend:'🛡 {name} pasang perisai untuk {team}', tHeal:'💚 {name} memulihkan {team}',
     sTwo:'🎵 {name}: masih ada 2 lagumu di antrean', sFull:'🎵 Antrean lagu penuh', sNotFound:'🎵 Tidak ketemu: {q}', sAdded:'🎵 {name} menambah: {title}',
     sNeedApp:'🎵 Request lagu butuh aplikasi desktop atau bridge', sRetry:'🎵 Pemutar YouTube gagal dimuat, mencoba lagi…', sCant:'🎵 Tidak bisa diputar: {q} ({why})',
     yt101:'diblokir di luar YouTube', yt100:'video dihapus', yt2:'ID video salah', yt5:'error pemutar', yt152:'error setup YouTube', ytTimeout:'tidak mulai', ytBuffering:'macet memuat', ytOther:'error {code}',
     mPrompt:'Ketik <b>!req</b> + judul lagu', mNow:'🎵 SEDANG DIPUTAR · {name}', mUpNext:'🎵 berikutnya', mMore:'· {n} antre lagi',
     // intermission
-    iOver:'RONDE {n} SELESAI', iTop:'TOP RONDE INI', iNone:'Belum ada damage dari penonton', iNext:'Ronde berikut', iJoin:'Ketik {k1} atau {k2} sekarang untuk gabung!', iJoined:'👋 {name} gabung {team}!',
+    iOver:'RONDE {n} SELESAI', iTop:'TOP RONDE INI', iNone:'Belum ada damage dari penonton', iNext:'Ronde berikutnya', iJoin:'Ketik {k1} atau {k2} sekarang untuk gabung!', iJoined:'👋 {name} gabung {team}!',
   },
   en: {
     round:'ROUND {n}', overtime:'OVERTIME', wins:'WINS!', joinNow:'· join now!',
@@ -608,9 +608,9 @@ const I18N = {
     gifts:'GIFTS', fxQuick:'Quick hit', fxSpecial:'Special', fxPower:'Power', fxUltra:'ULTRA',
     topToday:'TOP TODAY', lbFoot:'⚔ Comment A to rank!',
     noHits:'No hits yet — comment A!', mvpLine:'👑 {name} · {dmg} dmg', fans:' · {n} fans', hpCrit:'⚠ HP CRITICAL!',
-    combo:'COMBO', comeback:'🔥 COMEBACK', powerReady:'⚡ POWER READY',
+    combo:'COMBO', comeback:'🔥 COMEBACK', powerReady:'⚡ POWER READY', mvHardShot:'Hard Shot',
     used:'{who}: {team} used <b>{move}</b>!{xs}', usedGift:'{team} used <b>{move}</b>!',
-    byLikes:'{team} fans\' likes', byFollow:'{name}\'s follow', byPower:'⚡ {team} chat POWER',
+    byLikes:'Likes from {team} fans', byFollow:'❤️ Follow from {name}', byPower:'⚡ {team} chat POWER',
     critSuper:'<span class="gold">💥 A critical hit!</span> It\'s super effective!', crit:'<span class="gold">💥 A critical hit! ×2</span>', superEff:'It\'s super effective!',
     volleyCrit:'<span class="gold">💥 Critical ×2!</span>',
     healShare:'🔁 {name} shared the LIVE! {team} recovered HP!', koOut:'{team} is knocked out!', winRound:'{team} wins round {n}! {mvp}', mvpTag:'👑 MVP <b>{name}</b>',
@@ -629,7 +629,7 @@ const I18N = {
     followTitle:'❤️ THANKS FOR THE FOLLOW, {name}!', followSub:'Bonus: a free kick for {team}!',
     tJoin:'{name} joined {team}!', tJoinMany:'+{n} joined {team}!', tSwitch:'{name} switched to {team}!', tPlaced:'{name} was placed on {team}!',
     tGift:'⭐ Thanks {name}! {coins} 🪙', thxTitle:'Thank you <b>{name}</b>!', thxSub:'{gift} · {coins} 🪙 for {team}',
-    tPower:'⚡ {team} chat charged a POWER move!', tDefend:'🛡 {name} defended {team}', tHeal:'💚 {name} healed {team}',
+    tPower:'⚡ {team} chat charged a POWER move!', tDefend:'🛡 {name} raised a shield for {team}', tHeal:'💚 {name} healed {team}',
     sTwo:'🎵 {name}: you already have 2 songs waiting', sFull:'🎵 Song queue is full', sNotFound:'🎵 Not found: {q}', sAdded:'🎵 {name} added: {title}',
     sNeedApp:'🎵 Song requests need the desktop app or bridge', sRetry:'🎵 Could not load the YouTube player, retrying…', sCant:'🎵 Can\'t play: {q} ({why})',
     yt101:'blocked outside YouTube', yt100:'video removed', yt2:'bad video id', yt5:'player error', yt152:'YouTube player setup error', ytTimeout:'didn\'t start', ytBuffering:'stuck loading', ytOther:'error {code}',
@@ -672,11 +672,13 @@ const TYPES = {
   shadow:   { label:'SHADOW',   color:'#7a4ad8', body:['#7a5ad8','#5a4a9a','#9a5ad0'], fx:['#f0d0ff','#a05aff','#3a0a7a'],
               moves:['Shade','Night Fang','Void Pulse','Eclipse'], syl:['Umbr','Nyx','Gloom','Vex','Noct'] },
 };
+// RONALDO's basic move is named per language (moveName): "Power Shot" read like the ⚡ POWER move.
 TYPES.ronaldo = { label:'#7', color:'#d2122e', fx:['#ffffff','#ffd447','#d2122e'],
-  moves:['Power Shot','Knuckleball','Bicycle Kick','SIUUU Strike'] };
+  moves:['Hard Shot','Knuckleball','Bicycle Kick','SIUUU Strike'] };
 TYPES.messi = { label:'#10', color:'#3d9fdc', fx:['#ffffff','#9fe0ff','#2f8cff'],
   moves:['Quick Pass','Dribble Dash','Curl Free Kick','Golden Left'] };
 const TYPE_KEYS = Object.keys(TYPES);
+function moveName(type, tier){ return type === 'ronaldo' && tier === 0 ? t('mvHardShot') : TYPES[type].moves[tier]; }
 
 /* Cartoon footballers, drawn in code (original chibi art, no photos or logos). */
 const KITS = {
@@ -923,11 +925,14 @@ function renderHp(team){
   renderStatus();
 }
 function renderTeamMeta(team){
-  team.el.hp.querySelector('.cnt').textContent = team.members.size;
+  // "N fans" counts the team's viewers active in the last 5 minutes (people who left stop
+  // counting; they stay on the team, and count again as soon as they comment).
+  const fans = activeFans(team.key);
+  team.el.hp.querySelector('.cnt').textContent = fans;
   // No fans yet: the tag invites viewers in and a pulsing "comment 1/2" sign appears by the player.
-  team.el.hp.querySelector('.team').classList.toggle('empty', !team.members.size);
-  team.el.hp.querySelector('.join').textContent = team.members.size ? '' : t('joinNow'); // only while empty: the tag reads "NAME · N fans" otherwise
-  $('#cta' + team.key).hidden = team.members.size > 0;
+  team.el.hp.querySelector('.team').classList.toggle('empty', !fans);
+  team.el.hp.querySelector('.join').textContent = fans ? '' : t('joinNow'); // only while empty: the tag reads "NAME · N fans" otherwise
+  $('#cta' + team.key).hidden = fans > 0;
   team.el.hp.querySelector('.lk').textContent = `❤ ${team.likes}/${settings.likesPerAttack}`;
   team.el.hp.querySelector('.pw').textContent = `⚡ ${team.power}/${settings.powerGoal}`;
   team.el.hp.querySelector('.likebar div').style.width = Math.min(100, team.likes / settings.likesPerAttack * 100) + '%';
@@ -1154,8 +1159,18 @@ const sfx = {
 };
 
 /* ================= players ================= */
+// Fans shown and used for placement: team members active (comment, gift, like, share, follow)
+// in the last 5 minutes.
+const FAN_ACTIVE_MS = 5 * 60000;
+function activeFans(k, now = Date.now()){
+  let n = 0;
+  for (const u of teams[k].members) if (now - (lastSeen.get(u) || 0) <= FAN_ACTIVE_MS) n++;
+  return n;
+}
+let fansShown = '';
+setInterval(() => { const key = activeFans('R') + '|' + activeFans('B'); if (key !== fansShown){ fansShown = key; renderTeamMeta(teams.R); renderTeamMeta(teams.B); } }, 5000);
 function smallerTeam(){
-  const r = teams.R.members.size, b = teams.B.members.size;
+  const r = activeFans('R'), b = activeFans('B');
   return r === b ? (Math.random() < .5 ? 'R' : 'B') : r < b ? 'R' : 'B';
 }
 function joinTeam(user, nickname, k, auto){
@@ -1352,7 +1367,7 @@ async function doAttack(a){
   const am = att.mon, dm = def.mon;
   const T = TYPES[am.type];
   const tier = a.source === 'gift' ? tierFor(a.coins * a.repeat) : a.source === 'power' ? 2 : a.source === 'comment' && a.hits >= 10 ? 1 : 0;
-  const move = a.source === 'gift' || a.source === 'power' ? T.moves[tier] : a.source === 'comment' ? T.moves[0] : 'Tackle';
+  const move = a.source === 'gift' || a.source === 'power' ? moveName(am.type, tier) : a.source === 'comment' ? moveName(am.type, 0) : 'Tackle';
   const mult = typeMult(am.type, dm.type);
   const crit = Math.random() < (tier >= 2 ? .18 : .1);
   const pct = a.source === 'gift' ? giftEventPct(a.coins, a.repeat)
@@ -1857,7 +1872,7 @@ function quickVolley(k, users, opts = {}){
   if (!busy && !(opts.cpu && Date.now() - lastTipAt < 2500)){
     const names = [...new Set(users.map(u => short(u.nickname)))];
     const who = esc(names.slice(0, 2).join(', ')) + (names.length > 2 ? ` +${names.length - 2}` : '');
-    const line = t('used', { who, team:teamSpan(k, am.name), move:T.moves[0].toUpperCase(), xs:hits > 1 ? ` <span class="gold">×${hits}</span>` : '' });
+    const line = t('used', { who, team:teamSpan(k, am.name), move:moveName(am.type, 0).toUpperCase(), xs:hits > 1 ? ` <span class="gold">×${hits}</span>` : '' });
     say(crit ? line + '<br>' + t('volleyCrit') : line, opts.cpu ? 'cpu' : 'battle');
   }
   if (!opts.cpu){ comboHit(k, hits); checkOneMore(k); }
