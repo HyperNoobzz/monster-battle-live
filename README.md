@@ -2,6 +2,8 @@
 
 **An interactive TikTok LIVE game.** Viewers pick a side in the comments (RONALDO or MESSI), then attack, defend and heal by commenting. Gifts trigger bigger moves, and viewers can request songs with `!req`.
 
+Built for a small, new LIVE: everything on screen is in **Indonesian** by default (English in ⚙), every viewer who drops in is greeted by name, regulars are welcomed back, and combos, comebacks and a between-rounds break give people reasons to stay and type.
+
 <p align="center">
   <img src="docs/screenshot.png" alt="GOAT Battle Live: scoreboard, two cartoon strikers on a football pitch, controls strip, tips and gift cards" width="360">
 </p>
@@ -26,7 +28,9 @@ These links always point to the newest version. All versions are on the [Release
 4. Tekan **S** lagi untuk menutup panel. Di LIVE Studio, tambahkan **Window Capture** dan pilih jendela **Monster Battle Live**.
 5. Pastikan **audio komputer** ikut masuk ke live supaya lagu dari `!req` terdengar oleh penonton.
 
-**Perintah untuk penonton:** `1` atau `2` untuk join tim · `A` serang · `D` perisai · `H` pulihkan HP · `!req judul lagu` untuk request lagu.
+**Perintah untuk penonton:** `1` atau `2` untuk gabung tim · `A` tendang · `D` tahan (perisai) · `H` pulihkan HP · `!req judul lagu` untuk request lagu.
+
+**Semua tulisan di layar sudah berbahasa Indonesia** ("Ketik 1 = gabung RONALDO", "RONDE 2 · 1:12", "RONALDO MENANG!"). Mau bahasa Inggris? Buka ⚙ (tombol **S**) → **Language / Bahasa** → English. Penonton yang masuk disapa otomatis ("👋 Halo Rizky! Ketik 1 atau 2 untuk ikut main"), yang follow dapat pita "❤️ TERIMA KASIH SUDAH FOLLOW", dan penonton setia disambut lagi di live berikutnya ("🔥 Rizky (MVP ×4) kembali!").
 
 ---
 
@@ -47,7 +51,9 @@ These links always point to the newest version. All versions are on the [Release
 - Every **30** commands from a team charge a **⚡ POWER move** (10% of the enemy's max HP).
 - Every **100 likes** per team = a free attack (3%). A **follow** = a free attack (6%). A **share** heals 4% (once per viewer per 30 s, at most 2 share heals waiting per team).
 - Critical hits deal ×2. A knockout wins the round, crowns the team's top damage dealer as **👑 MVP**, and both players come back with a higher level next round.
-- Nothing lands during a knockout: attacks still in the air replay next round, and heals, shields and POWER wait.
+- **🔥 COMEBACK:** a team more than 40 points of HP % behind the other deals ×1.5 damage (viewers' attacks only, not the CPU's).
+- After the winner banner comes a **~5 s break** over the pitch: the round's top 3 damage dealers, the score and a *Ronde berikut 5…1* countdown. New viewers can join during it (the break names them).
+- Nothing lands during a knockout or the break: comment attacks are ignored, attacks still in the air and gifts or likes sent meanwhile land at the start of the next round, and heals, shields and POWER wait.
 
 ### Balance, round clock and CPU
 
@@ -55,8 +61,18 @@ Built for small LIVEs (0–10 viewers): a round should end in about 60–90 seco
 
 - **Everything is a share of max HP**, so every round plays the same; the level and HP number grow only for show (+25% per level). Each page load starts a new session at round 1, 0–0.
 - **Hits to KO** are set at the start of each round from the viewers who did anything in the last 2 minutes: 14 comment hits per active player on the bigger team, from 15 to 120 (1 v 1 ≈ 15, 2 v 2 ≈ 28, 5 v 5 ≈ 70). A crowd that arrives mid-round raises it. With each viewer commenting every 4–8 s, rounds took 70–86 s (1 viewer vs the CPU), 61–90 s (1 v 1), 59–88 s (2 on one team) and 55–73 s (5 v 5) in simulation.
-- **Round clock** in the scoreboard (`ROUND 2 · 1:12`, 90 s by default). At 0 it shows **OVERTIME** and all damage is ×2 until a knockout. It pauses while nobody is on a team.
+- **Round clock** in the scoreboard (`RONDE 2 · 1:12`, in English `ROUND 2 · 1:12`; 90 s by default). At 0 it shows **PERPANJANGAN** (OVERTIME) and all damage is ×2 until a knockout. It pauses while nobody is on a team.
 - **🤖 CPU opponent:** after 10 s without a comment, gift, like, share or follow, the CPU plays both sides gently (a light hit every 2–4 s, sometimes a shield or a breather), so rounds still end every 2–3 minutes. If only one team has active viewers, the CPU plays the other team (about one hit every 3 s, never critical, never POWER) so a lone viewer has an opponent. When both teams have active viewers, the CPU stops. CPU lines are tagged 🤖 CPU and its damage never counts for MVP. Turn it off with **CPU opponent when quiet** in ⚙.
+
+### Keeping viewers around
+
+- **Greetings:** a viewer who enters the LIVE is greeted in the message bar ("👋 Halo Rizky! Ketik 1 atau 2 untuk ikut main"). At most one greeting every 4 s; people who arrive in between are greeted together ("👋 Halo Rizky, Ana +5!"). Greetings wait while battle lines are fresh, and after 6 s of waiting go to a small toast instead.
+- **Regulars:** the game remembers viewers on this computer (name, MVPs, total damage, last seen; the 500 most recent, in the browser's local storage, `mb_viewers`). A viewer who did damage in an earlier stream is welcomed back: "🔥 Rizky (MVP ×4) kembali!".
+- **Follow:** a big pink ribbon "❤️ TERIMA KASIH SUDAH FOLLOW, Rizky!" with a jingle, plus the follow's free hit. Once per viewer per session (TikTok sometimes repeats follows).
+- **🏆 TOP HARI INI:** the session's top 3 damage dealers (with 👑 MVP counts) take turns with the *Cara lain* card every 10 s, in the same spot. The CPU is never listed.
+- **Hype:** *COMBO ×12!* next to a player when its team keeps hitting (hits within 3 s of each other; the number grows); *⚠ HP KRITIS!* on an HP box under 20% (with a heartbeat when it is hit); *🎯 tinggal 1 hit lagi untuk KO!* when one more comment hit would finish the round; *🔥 COMEBACK* and *⚡ POWER SIAP* (power bar at 90%) next to the player; critical hits are announced for comment volleys too.
+- **Idle lines** alternate the join call-to-action with concrete goals ("Tim RONALDO butuh 12 hit lagi!", "MESSI tertinggal — ayo comeback!") and tips.
+- **Sounds** (all synthesized, no audio files; off with *Sound effects*): crowd roar on a knockout, goal horn on ULTRA gifts, referee whistle at round start, follow jingle, heartbeat at critical HP.
 
 ### Gifts
 
@@ -125,6 +141,7 @@ The **Window** menu has *Always on top*, *Full screen* (F11) and sizes up to 108
 | Allow !req song requests | on | |
 | Music volume | 60 | |
 | Sound effects | on | |
+| Language / Bahasa | Indonesia | Language of everything on the stage (Indonesian or English). The ⚙ panel itself stays in English |
 
 The panel also has simulator buttons (fake viewers, comments, gifts, likes, song requests) to try everything without going live.
 
@@ -137,9 +154,9 @@ The 9:16 screen (540×960 points, captured at 1080×1920) is laid out around Tik
 | Top | y 0–110 | Logo and connection status only; TikTok shows the host name and viewer count here |
 | Scoreboard | y 118–158 | Team names, scores, round |
 | Battle message | y 162–216 | What just happened, at most two lines |
-| Pitch | y 222–552 | Both players with their HP boxes (team, level, fans, HP, ❤ likes and ⚡ power meters, top damage dealer). A team with no fans shows *Comment 1/2 to join* next to its player. Joins, shields and heals appear as small notes on the right; gifts of 30+ coins get a thank-you bar with the gift's picture at the bottom of the pitch (100+ coins: full-width gold ribbon), one at a time; when many wait, the oldest waiting bar becomes a small gold note so every gift is still thanked. *⚡ HYPE* at the top shows when many actions are queued |
+| Pitch | y 222–552 | Both players with their HP boxes (team, level, fans, HP, ❤ likes and ⚡ power meters, top damage dealer; *⚠ HP KRITIS!* under 20%). A team with no fans shows *Ketik 1/2 · gabung* next to its player; once it has fans, that spot shows *COMBO*, *COMEBACK* and *POWER SIAP*. Follows get a pink ribbon across the pitch; after a knockout the banner, then the break (top 3, score, countdown) cover the pitch. Joins, shields and heals appear as small notes on the right; gifts of 30+ coins get a thank-you bar with the gift's picture at the bottom of the pitch (100+ coins: full-width gold ribbon), one at a time; when many wait, the oldest waiting bar becomes a small gold note so every gift is still thanked. *⚡ HYPE* at the top shows when many actions are queued |
 | Controls strip | y 556–588 | Comment **1** / **2** to join, **A** / **D** / **H** |
-| Right column | x 372–534, y 596–860 | *More ways* (power, likes, share, songs) and *Gifts* cards; TikTok leaves this area free |
+| Right column | x 372–534, y 596–860 | *Cara lain* (power, likes, share, songs), taking turns every 10 s with *TOP HARI INI* (session top 3), and the *Gift* card; TikTok leaves this area free |
 | Lower left | y 596–650 | Compact *Now playing* strip, only while a song plays or is queued; TikTok's comments appear over this area |
 
 Turn on **Show TikTok screen zones** in ⚙ to see the covered areas while setting up.

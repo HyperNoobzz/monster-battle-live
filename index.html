@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,7 +18,7 @@
 html,body{height:100%;background:#0b0d16;overflow:hidden;font-family:var(--sans);color:var(--ink)}
 body.transparent{background:transparent}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
-#stage{position:relative;width:540px;height:960px;transform-origin:center center;overflow:hidden;
+#stage{position:relative;flex:none;width:540px;height:960px;transform-origin:center center;overflow:hidden;
   background:linear-gradient(#1a1f3a,#10132a);box-shadow:0 0 60px #000a}
 /* ---------- portrait layout, TikTok-safe ----------
    On viewers' phones (~390px wide, so 1 stage px ≈ 0.72 phone px) TikTok covers the top
@@ -96,7 +96,6 @@ body.transparent{background:transparent}
 .hpbox .team .tl-R,.hpbox .team .tl-B{font-family:var(--pixel);font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .hpbox .team .fans,.hpbox .team .join{font-weight:900;font-size:14px;margin-left:5px;flex:none}
 .hpbox .team .join{display:none;color:var(--gold);animation:pulse 1.2s infinite}
-.hpbox .team .join::before{content:"· join now!"}
 .hpbox .team.empty .fans{display:none}
 .hpbox .team.empty .join{display:inline}
 .hpbox .team .lv{flex:none;font-family:var(--pixel);font-size:12px;margin-left:6px;background:#0005;border-radius:3px;padding:3px 4px 2px}
@@ -188,11 +187,11 @@ body.transparent{background:transparent}
 #banner .bwins{font-size:32px;color:var(--gold);text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 3px 0 var(--ink),-3px -3px 0 var(--ink),3px -3px 0 var(--ink),-3px 3px 0 var(--ink),0 6px 0 #000a,0 0 24px #ffcf3a88}
 #banner .sub{display:inline-block;max-width:500px;font-weight:900;font-size:18px;background:#000c;border:2px solid #ffffff30;padding:7px 16px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ---------- message ---------- */
-#msg{flex:1;min-width:0;transition:opacity .15s;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.4em}
+#msg{flex:1;min-width:0;transition:opacity .15s;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.7em}
 #msg .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #msg img{width:22px;height:22px;object-fit:contain;vertical-align:-5px}
 #msg .hl{color:#c4162f}#msg .hb{color:#1452b8}#msg .gold{color:#b07800}
-#msg .k{display:inline-block;font-family:var(--pixel);font-size:12px;line-height:1;color:#fff;padding:3px 4px 2px 5px;border-radius:4px;border:2px solid var(--ink);vertical-align:2px}
+#msg .k{display:inline-block;font-family:var(--pixel);font-size:12px;line-height:1;color:#fff;padding:2px 4px 1px 5px;border-radius:4px;border:2px solid var(--ink);vertical-align:1px}
 #msg .k.kr{background:var(--red)}#msg .k.kb{background:var(--blue)}
 /* ---------- controls strip under the pitch: y 556-588, above TikTok's comments ---------- */
 #keys{position:absolute;left:10px;right:10px;top:556px;height:32px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;z-index:2;
@@ -200,6 +199,7 @@ body.transparent{background:transparent}
 #keys .kg{display:flex;align-items:center;gap:5px;min-width:0}
 #keys .kg:last-child{flex:none}
 #keys .kg > span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#keys .kg > span:empty{display:none}
 #keys .kg kbd + kbd,#keys .kg span + kbd{margin-left:5px}
 kbd{font-family:var(--pixel);font-size:12px;line-height:1;background:#fff;color:var(--ink);border-radius:4px;padding:4px 3px 3px 4px;min-width:21px;text-align:center;flex:none}
 kbd.kr{background:var(--red);color:#fff}kbd.kb{background:var(--blue);color:#fff}
@@ -208,7 +208,7 @@ kbd.kr{background:var(--red);color:#fff}kbd.kb{background:var(--blue);color:#fff
 #side{position:absolute;left:372px;right:6px;top:596px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .card{background:#0d1028e6;border:1px solid #ffffff2e;border-radius:10px;padding:6px;color:#fff;box-shadow:0 6px 16px #0008}
 .card h5{font-family:var(--pixel);font-size:12px;line-height:12px;font-weight:400;color:var(--gold);margin:1px 0 5px}
-.hrow{display:flex;align-items:center;gap:5px;font-weight:800;font-size:14px;line-height:18px;white-space:nowrap}
+.hrow{display:block;font-weight:800;font-size:13px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .grow{display:flex;align-items:center;gap:5px;height:30px}
 .grow .gi{width:24px;height:24px;flex:none;font-size:19px;display:flex;align-items:center;justify-content:center}
 .grow .gi img{width:24px;height:24px;object-fit:contain;display:block}
@@ -273,7 +273,74 @@ body.desktop #sim{bottom:12px;max-height:calc(100vh - 24px)}
 #commentLog div{padding:1px 0;word-break:break-word}#commentLog .dim{opacity:.6}
 @media (max-width:640px){#sim{left:12px;right:12px;width:auto}}
 /* engine additions */
-#roundTag.ot{color:#ff6a5a;animation:pulse 1s infinite}
+#roundTag.ot{color:#ff6a5a;animation:pulse 1s infinite;flex-direction:column;justify-content:center;gap:3px;line-height:1}
+#roundTag .ot2 i{display:none}
+#sim select{font:inherit;width:110px;padding:4px 6px;border-radius:5px;border:0;background:#0d1028;color:#fff}
+/* ---------- engagement ---------- */
+/* HP KRITIS: the box glows red and a pulsing label covers the like/power row (the counters stay in the DOM) */
+.hpbox .meta{position:relative}
+.hpbox .critTag{display:none;position:absolute;left:-3px;right:-3px;top:-2px;bottom:-2px;align-items:center;justify-content:center;border-radius:5px;
+  background:#d81f3a;color:#fff;font-weight:900;font-size:14px;line-height:1;white-space:nowrap;animation:critpulse .8s ease-in-out infinite}
+.hpbox.critical .critTag{display:flex}
+.hpbox.critical{border-color:#b0102a;animation:critglow .8s ease-in-out infinite}
+@keyframes critpulse{50%{background:#7a0618;transform:scale(1.04)}}
+@keyframes critglow{0%,100%{box-shadow:0 4px 10px #0006,0 0 0 0 #ff2a2a00}50%{box-shadow:0 4px 10px #0006,0 0 16px 4px #ff2a2acc}}
+/* per-team status column next to each player (where the "comment 1/2" sign sits while a team is empty):
+   COMBO counter, COMEBACK ×1.5, POWER SIAP */
+.status{position:absolute;z-index:2;width:128px;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none}
+#stB{left:216px;top:34px;width:160px}
+/* RED's column grows up from the bottom of the pitch, clear of RED's HP box and its team tag */
+#stR{left:186px;bottom:6px;width:128px;flex-direction:column-reverse}
+.combo{display:flex;flex-direction:column;align-items:center;font-family:var(--pixel);color:#fff;line-height:1;white-space:nowrap;
+  text-shadow:var(--outline),0 4px 0 #000a}
+.combo small{font-size:12px;color:var(--gold)}
+.combo b{font-weight:400;margin-top:3px}
+.combo.pop b{animation:comboPop .3s cubic-bezier(.2,1.6,.5,1)}
+@keyframes comboPop{from{transform:scale(1.6)}}
+.pill{font-weight:900;font-size:13px;line-height:20px;padding:0 7px;border-radius:12px;border:2px solid var(--ink);white-space:nowrap;box-shadow:0 2px 6px #0008}
+.pill.cb{background:linear-gradient(#ff8a2a,#e0461a);color:#fff;animation:pillpulse 1s ease-in-out infinite}
+.pill.pr{background:#0d1028;color:var(--gold);border-color:var(--gold);animation:pillpulse 1.2s ease-in-out infinite}
+@keyframes pillpulse{50%{transform:scale(1.08)}}
+/* follow thank-you: a big pink ribbon across the pitch, one at a time */
+#follow{position:absolute;left:6px;right:6px;top:116px;z-index:3;pointer-events:none;display:flex;justify-content:center}
+.fol{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;padding:8px 12px 9px;border-radius:14px;text-align:center;
+  background:linear-gradient(90deg,#8a0f4af5,#ff2d78f5 30%,#ff5fa0f5 50%,#ff2d78f5 70%,#8a0f4af5);border:3px solid #ffd1e6;color:#fff;
+  box-shadow:0 0 30px #ff2d7899,0 8px 18px #000b;animation:fol 3.2s cubic-bezier(.2,1.4,.5,1) forwards}
+.fol .f1{font-weight:900;font-size:20px;line-height:24px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #0006}
+.fol .f2{font-weight:800;font-size:14px;line-height:18px;color:#ffe3f0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes fol{0%{opacity:0;transform:scale(.6) rotate(-3deg)}10%{opacity:1;transform:scale(1.05)}16%{transform:none}88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px)}}
+/* intermission after the KO banner: round top 3, score, countdown to the next round */
+#inter{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity .3s}
+#inter::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 75% at 50% 50%,#05071af0 0%,#05071ad9 60%,#05071ab0 100%)}
+#inter > *{position:relative}
+#inter.show{opacity:1}
+#inter.show ~ #toasts,#inter.show ~ #thanks,#inter.show ~ #speed{opacity:0}
+#inter .ih{font-family:var(--pixel);font-size:14px;color:var(--gold);text-shadow:2px 2px 0 #000}
+#inter .isc{display:flex;align-items:center;gap:10px;font-family:var(--pixel);font-size:16px;white-space:nowrap;max-width:520px}
+#inter .isc span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#inter .isc b{font-family:var(--sans);font-weight:900;font-size:24px;line-height:1;background:#fff;color:var(--ink);padding:3px 9px 2px;border-radius:5px}
+#inter .itop{display:flex;flex-direction:column;align-items:stretch;gap:3px;width:330px;background:#ffffff12;border:1px solid #ffffff30;border-radius:10px;padding:6px 10px 7px}
+#inter .itop h6{font-family:var(--pixel);font-size:12px;font-weight:400;color:var(--gold);margin-bottom:2px}
+#inter .irow{display:flex;justify-content:space-between;gap:8px;font-weight:900;font-size:16px;line-height:21px;white-space:nowrap}
+#inter .irow span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#inter .irow .r{color:#ff8a98}#inter .irow .b{color:#8cc0ff}
+#inter .inone{font-weight:800;font-size:15px;opacity:.8}
+#inter .inext{display:flex;align-items:center;gap:10px;font-weight:900;font-size:17px}
+#inter .inext b{font-family:var(--pixel);font-weight:400;font-size:30px;color:var(--gold);min-width:34px;text-shadow:3px 3px 0 #000;display:inline-block}
+#inter .inext b.tick{animation:comboPop .35s cubic-bezier(.2,1.6,.5,1)}
+#inter .ijoin{font-weight:900;font-size:15px;line-height:20px;background:#0d1028;border:2px solid var(--gold);border-radius:14px;padding:1px 12px;white-space:nowrap;max-width:500px;overflow:hidden;text-overflow:ellipsis}
+#inter .ijoin.new{animation:comboPop .35s cubic-bezier(.2,1.6,.5,1)}
+/* right column: "MORE WAYS" and "TOP TODAY" take turns in the same card (no layout jump) */
+#howto{display:grid}
+#howto .pane{grid-area:1/1;min-width:0;transition:opacity .45s}
+#howto .pane.off{opacity:0;visibility:hidden}
+.lbrow{display:flex;align-items:center;gap:4px;font-weight:900;font-size:14px;line-height:18px;white-space:nowrap}
+.lbrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lbrow .mv{flex:none;color:#ffe9a8;font-size:13px;margin-right:3px}
+.lbrow b{flex:none;color:var(--gold)}
+.lbfoot{font-weight:800;font-size:13px;line-height:18px;color:#ffe9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* greeting in the message bar */
+#msg .greet{color:#7a3a00}
 </style>
 </head>
 <body>
@@ -300,40 +367,47 @@ body.desktop #sim{bottom:12px;max-height:calc(100vh - 24px)}
       <div class="team empty"><span class="tl-B">BLUE</span><span class="fans"> · <span class="cnt">0</span> fans</span><span class="join"></span> <span class="lv">Lv1</span></div>
       <div class="row2"><span class="hplabel">HP</span><div class="hpbar"><div></div></div></div>
       <div class="row3"><span class="sh"></span><span class="hpnum">0/0</span></div>
-      <div class="meta"><span class="stat"><span class="lk">❤ 0/100</span><i class="likebar"><div></div></i></span><span class="stat"><span class="pw">⚡ 0/30</span><i class="powbar"><div></div></i></span></div>
-      <div class="mvp none">No hits yet</div>
+      <div class="meta"><span class="stat"><span class="lk">❤ 0/100</span><i class="likebar"><div></div></i></span><span class="stat"><span class="pw">⚡ 0/30</span><i class="powbar"><div></div></i></span><span class="critTag" data-i18n="hpCrit"></span></div>
+      <div class="mvp none"></div>
     </div>
     <div class="hpbox" id="hpR">
       <div class="team empty"><span class="tl-R">RED</span><span class="fans"> · <span class="cnt">0</span> fans</span><span class="join"></span> <span class="lv">Lv1</span></div>
       <div class="row2"><span class="hplabel">HP</span><div class="hpbar"><div></div></div></div>
       <div class="row3"><span class="sh"></span><span class="hpnum">0/0</span></div>
-      <div class="meta"><span class="stat"><span class="lk">❤ 0/100</span><i class="likebar"><div></div></i></span><span class="stat"><span class="pw">⚡ 0/30</span><i class="powbar"><div></div></i></span></div>
-      <div class="mvp none">No hits yet</div>
+      <div class="meta"><span class="stat"><span class="lk">❤ 0/100</span><i class="likebar"><div></div></i></span><span class="stat"><span class="pw">⚡ 0/30</span><i class="powbar"><div></div></i></span><span class="critTag" data-i18n="hpCrit"></span></div>
+      <div class="mvp none"></div>
     </div>
-    <div class="cta" id="ctaB"><div class="k1">COMMENT <kbd>2</kbd></div><div>TO JOIN <span class="nm tl-B">BLUE</span></div></div>
-    <div class="cta" id="ctaR"><div class="k1">COMMENT <kbd>1</kbd></div><div>TO JOIN <span class="nm tl-R">RED</span></div></div>
+    <div class="cta" id="ctaB"><div class="k1"><span data-i18n="ctaType"></span> <kbd>2</kbd></div><div><span data-i18n="ctaJoin"></span> <span class="nm tl-B">BLUE</span></div></div>
+    <div class="cta" id="ctaR"><div class="k1"><span data-i18n="ctaType"></span> <kbd>1</kbd></div><div><span data-i18n="ctaJoin"></span> <span class="nm tl-R">RED</span></div></div>
+    <div class="status" id="stB"></div>
+    <div class="status" id="stR"></div>
 
     <div id="fx"></div>
-    <div id="banner"><div class="big" id="bannerBig"><span class="bname"></span><span class="bwins">WINS!</span></div><div class="sub" id="bannerSub"></div></div>
+    <div id="banner"><div class="big" id="bannerBig"><span class="bname"></span><span class="bwins" data-i18n="wins"></span></div><div class="sub" id="bannerSub"></div></div>
+    <div id="inter"></div>
     <div id="toasts"></div>
     <div id="thanks"></div>
     <div id="speed">⚡ HYPE x1</div>
+    <div id="follow"></div>
     <div id="flash"></div>
   </div>
 
   <div id="keys">
-    <span class="kg"><kbd class="kr">1</kbd><span>join <span class="tl-R c">RED</span></span></span>
-    <span class="kg"><kbd class="kb">2</kbd><span>join <span class="tl-B c">BLUE</span></span></span>
-    <span class="kg"><kbd>A</kbd>hit<kbd>D</kbd>shield<kbd>H</kbd>heal</span>
+    <span class="kg"><span data-i18n="keyLead"></span><kbd class="kr">1</kbd><span><span data-i18n="keyJoin"></span><span class="tl-R c">RED</span></span></span>
+    <span class="kg"><kbd class="kb">2</kbd><span><span data-i18n="keyJoin"></span><span class="tl-B c">BLUE</span></span></span>
+    <span class="kg"><kbd>A</kbd><span data-i18n="keyHit"></span><kbd>D</kbd><span data-i18n="keyShield"></span><kbd>H</kbd><span data-i18n="keyHeal"></span></span>
   </div>
 
   <div id="side">
     <div class="card" id="howto">
-      <h5>MORE WAYS</h5>
-      <div class="hrow" id="powHint">⚡ 30 cmds = POWER</div>
-      <div class="hrow" id="likeHint">❤ 100 likes = free hit</div>
-      <div class="hrow">🔁 Share = heal</div>
-      <div class="hrow"><span>🎵 <b>!req</b> song = music</span></div>
+      <div class="pane" id="paneWays">
+        <h5 data-i18n="moreWays"></h5>
+        <div class="hrow" id="powHint"></div>
+        <div class="hrow" id="likeHint"></div>
+        <div class="hrow" data-i18n="shareHint"></div>
+        <div class="hrow" data-i18n="songHint"></div>
+      </div>
+      <div class="pane off" id="paneTop" aria-hidden="true"></div>
     </div>
     <div class="card" id="giftGuide"></div>
   </div>
@@ -424,6 +498,7 @@ body.desktop #sim{bottom:12px;max-height:calc(100vh - 24px)}
   <label>Show gift guide on screen <input id="setGuide" type="checkbox"></label>
   <label for="setZones">Show TikTok screen zones (setup only) <input id="setZones" type="checkbox"></label>
   <label>Sound effects <input id="setSound" type="checkbox"></label>
+  <label for="setLang">Language / Bahasa <select id="setLang"><option value="id">Indonesia</option><option value="en">English</option></select></label>
   <div class="btns" style="margin-top:6px"><button id="resetBtn">Reset scores</button><button id="skipBtn">Skip round</button></div>
   <div class="note">Press <b>S</b> to toggle this panel (desktop app: also <b>Game → Settings &amp; Simulator</b>; the app never shows the ⚙ button). Add <b>?clean</b> to the URL to hide the ⚙ button for OBS. Add <b>?ws=ws://host:port</b> to pick a bridge.</div>
 </div>
@@ -449,6 +524,97 @@ const settings = Object.assign({ baseHp: 1000, giftStrength: 1, likesPerAttack: 
 delete settings.dmgPerCoin; // old setting: gift damage is a share of max HP now (see giftStrength)
 if (!(settings.giftStrength > 0)) settings.giftStrength = 1;
 function saveSettings(){ store.set('settings', settings); }
+if (!['id', 'en'].includes(settings.lang)) settings.lang = 'id';
+
+/* ================= on-screen language ================= */
+// Every viewer-facing string on the stage comes from here: Indonesian (default) and English.
+// {name} placeholders are filled by t(); values that go into HTML are escaped by the caller.
+// The ⚙ panel is for the streamer only and stays English.
+const I18N = {
+  id: {
+    round:'RONDE {n}', overtime:'PERPANJANGAN', wins:'MENANG!', joinNow:'· gabung!',
+    ctaType:'KETIK', ctaJoin:'GABUNG', keyLead:'gabung:', keyJoin:'', keyHit:'tendang', keyShield:'tahan', keyHeal:'pulih',
+    moreWays:'CARA LAIN', powHint:'⚡ {n} chat = POWER', likeHint:'❤ {n} like = tendangan', shareHint:'🔁 Bagikan = pulih HP', songHint:'🎵 <b>!req</b> judul = lagu',
+    gifts:'GIFT', fxQuick:'Cepat', fxSpecial:'Spesial', fxPower:'Kuat', fxUltra:'ULTRA',
+    topToday:'TOP HARI INI', lbFoot:'⚔ Ketik A, masuk TOP!',
+    noHits:'Belum ada hit — ketik A!', mvpLine:'👑 {name} · {dmg} dmg', fans:' · {n} fans', hpCrit:'⚠ HP KRITIS!',
+    combo:'COMBO', comeback:'🔥 COMEBACK', powerReady:'⚡ POWER SIAP',
+    // battle lines (HTML)
+    used:'{who}: {team} pakai <b>{move}</b>!{xs}', usedGift:'{team} pakai <b>{move}</b>!',
+    byLikes:'Like fans {team}', byFollow:'Follow {name}', byPower:'⚡ POWER chat {team}',
+    critSuper:'<span class="gold">💥 Tendangan kritis!</span> Sangat efektif!', crit:'<span class="gold">💥 Tendangan kritis! ×2</span>', superEff:'Sangat efektif!',
+    volleyCrit:'<span class="gold">💥 Kritis ×2!</span>',
+    healShare:'🔁 {name} membagikan LIVE! {team} pulih!', koOut:'{team} KO!', winRound:'{team} menang ronde {n}! {mvp}', mvpTag:'👑 MVP <b>{name}</b>',
+    bannerMvp:'👑 MVP: {name} · {dmg} dmg', victory:'👑 Menang!', roundStart:'RONDE {n}! {r} vs {b} — gas!', kickoff:'Kick-off! {r} vs {b}!',
+    cpuShield:'{team} pasang perisai!', cpuHeal:'{team} tarik napas!',
+    otToast:'⏱ PERPANJANGAN! Damage ×2', otMsg:'<span class="gold">⏱ PERPANJANGAN!</span> Semua damage <b>×2</b> sampai ada KO!',
+    reset:'Skor direset. Pertandingan baru dimulai!', skipped:'Lompat ke ronde {n}.',
+    oneMore:'🎯 {team}: tinggal <b>1 hit lagi</b> untuk KO! Ketik <b>A</b>!', comebackOn:'🔥 {team} tertinggal jauh: <span class="gold">COMEBACK ×1.5</span> damage!',
+    // idle lines (HTML)
+    joinLine:'👋 Baru di sini? Ayo ikut main!<br>Ketik {k1} = gabung {r} · {k2} = gabung {b}', tipCmds:'Ketik <b>A</b> tendang · <b>D</b> tahan · <b>H</b> pulih!',
+    tipPower:'Tiap {n} perintah tim = <span class="gold">⚡ POWER</span>!', tipLikes:'Tap layar ❤ — tiap {n} like = tendangan gratis!',
+    tipShare:'Bagikan LIVE 🔁 = pulihkan HP pemainmu!', tipCrit:'Tendangan kritis = damage <b>×2</b>!', tipMvp:'Damage terbanyak jadi 👑 MVP ronde!',
+    tipSong:'Mau lagu? Ketik <b>!req</b> + judul lagu 🎵', tipComeback:'Tertinggal jauh? Timmu dapat <span class="gold">COMEBACK ×1.5</span>!',
+    goalHits:'Tim {team} butuh <b>{n} hit</b> lagi untuk KO! Ketik <b>A</b>!', goalBehind:'{team} tertinggal — ayo comeback! 🔥',
+    // greetings
+    greetNew:'👋 Halo {names}! Ketik {k1} atau {k2} untuk ikut main', greetIn:'👋 Halo {names}! Ketik <b>A</b> untuk tendang!',
+    greetToast:'👋 Halo {names}!', backMvp:'🔥 {name} (MVP ×{n}) kembali!', backDmg:'🔥 {name} kembali! Total {dmg} dmg',
+    followTitle:'❤️ TERIMA KASIH SUDAH FOLLOW, {name}!', followSub:'Bonus: tendangan gratis untuk {team}!',
+    // toasts (plain text)
+    tJoin:'{name} gabung {team}!', tJoinMany:'+{n} gabung {team}!', tSwitch:'{name} pindah ke {team}!', tPlaced:'{name} masuk tim {team}!',
+    tGift:'⭐ Terima kasih {name}! {coins} 🪙', thxTitle:'Terima kasih <b>{name}</b>!', thxSub:'{gift} · {coins} 🪙 untuk {team}',
+    tPower:'⚡ Chat {team} mengisi POWER!', tDefend:'🛡 {name} menahan untuk {team}', tHeal:'💚 {name} memulihkan {team}',
+    sTwo:'🎵 {name}: masih ada 2 lagumu di antrean', sFull:'🎵 Antrean lagu penuh', sNotFound:'🎵 Tidak ketemu: {q}', sAdded:'🎵 {name} menambah: {title}',
+    sNeedApp:'🎵 Request lagu butuh aplikasi desktop atau bridge', sRetry:'🎵 Pemutar YouTube gagal dimuat, mencoba lagi…', sCant:'🎵 Tidak bisa diputar: {q} ({why})',
+    yt101:'diblokir di luar YouTube', yt100:'video dihapus', yt2:'ID video salah', yt5:'error pemutar', yt152:'error setup YouTube', ytTimeout:'tidak mulai', ytBuffering:'macet memuat', ytOther:'error {code}',
+    mPrompt:'Ketik <b>!req</b> + judul lagu', mNow:'🎵 SEDANG DIPUTAR · {name}', mUpNext:'🎵 berikutnya', mMore:'· {n} antre lagi',
+    // intermission
+    iOver:'RONDE {n} SELESAI', iTop:'TOP RONDE INI', iNone:'Belum ada damage dari penonton', iNext:'Ronde berikut', iJoin:'Ketik {k1} atau {k2} sekarang untuk gabung!', iJoined:'👋 {name} gabung {team}!',
+  },
+  en: {
+    round:'ROUND {n}', overtime:'OVERTIME', wins:'WINS!', joinNow:'· join now!',
+    ctaType:'COMMENT', ctaJoin:'TO JOIN', keyLead:'', keyJoin:'join ', keyHit:'hit', keyShield:'shield', keyHeal:'heal',
+    moreWays:'MORE WAYS', powHint:'⚡ {n} cmds = POWER', likeHint:'❤ {n} likes = free hit', shareHint:'🔁 Share = heal', songHint:'🎵 <b>!req</b> song = music',
+    gifts:'GIFTS', fxQuick:'Quick hit', fxSpecial:'Special', fxPower:'Power', fxUltra:'ULTRA',
+    topToday:'TOP TODAY', lbFoot:'⚔ Comment A to rank!',
+    noHits:'No hits yet — comment A!', mvpLine:'👑 {name} · {dmg} dmg', fans:' · {n} fans', hpCrit:'⚠ HP CRITICAL!',
+    combo:'COMBO', comeback:'🔥 COMEBACK', powerReady:'⚡ POWER READY',
+    used:'{who}: {team} used <b>{move}</b>!{xs}', usedGift:'{team} used <b>{move}</b>!',
+    byLikes:'{team} fans\' likes', byFollow:'{name}\'s follow', byPower:'⚡ {team} chat POWER',
+    critSuper:'<span class="gold">💥 A critical hit!</span> It\'s super effective!', crit:'<span class="gold">💥 A critical hit! ×2</span>', superEff:'It\'s super effective!',
+    volleyCrit:'<span class="gold">💥 Critical ×2!</span>',
+    healShare:'🔁 {name} shared the LIVE! {team} recovered HP!', koOut:'{team} is knocked out!', winRound:'{team} wins round {n}! {mvp}', mvpTag:'👑 MVP <b>{name}</b>',
+    bannerMvp:'👑 MVP: {name} · {dmg} dmg', victory:'👑 Victory!', roundStart:'Round {n}! {r} vs {b} — go!', kickoff:'Kick-off! {r} vs {b}!',
+    cpuShield:'{team} raised a shield!', cpuHeal:'{team} caught its breath!',
+    otToast:'⏱ OVERTIME! All damage ×2', otMsg:'<span class="gold">⏱ OVERTIME!</span> All damage <b>×2</b> until a knockout!',
+    reset:'Scores reset. A fresh battle begins!', skipped:'Skipped to round {n}.',
+    oneMore:'🎯 {team}: <b>1 more hit</b> for a KO! Comment <b>A</b>!', comebackOn:'🔥 {team} is far behind: <span class="gold">COMEBACK ×1.5</span> damage!',
+    joinLine:'New here? Comment {k1} to join {r} · {k2} to join {b}!', tipCmds:'Comment <b>A</b> to attack, <b>D</b> to defend, <b>H</b> to heal!',
+    tipPower:'Every {n} team commands charge a <span class="gold">⚡ POWER move</span>!', tipLikes:'Tap the screen ❤ — every {n} likes is a free attack!',
+    tipShare:'Share the LIVE 🔁 to heal your player!', tipCrit:'Critical hits deal <b>×2</b> damage!', tipMvp:'Top damage dealer becomes the round\'s 👑 MVP!',
+    tipSong:'Request a song: comment <b>!req</b> + song title 🎵', tipComeback:'Far behind? Your team gets <span class="gold">COMEBACK ×1.5</span>!',
+    goalHits:'Team {team} needs <b>{n} more hits</b> for a KO! Comment <b>A</b>!', goalBehind:'{team} is behind — time for a comeback! 🔥',
+    greetNew:'👋 Hi {names}! Comment {k1} or {k2} to play', greetIn:'👋 Hi {names}! Comment <b>A</b> to kick!',
+    greetToast:'👋 Hi {names}!', backMvp:'🔥 {name} (MVP ×{n}) is back!', backDmg:'🔥 {name} is back! {dmg} dmg so far',
+    followTitle:'❤️ THANKS FOR THE FOLLOW, {name}!', followSub:'Bonus: a free kick for {team}!',
+    tJoin:'{name} joined {team}!', tJoinMany:'+{n} joined {team}!', tSwitch:'{name} switched to {team}!', tPlaced:'{name} was placed on {team}!',
+    tGift:'⭐ Thanks {name}! {coins} 🪙', thxTitle:'Thank you <b>{name}</b>!', thxSub:'{gift} · {coins} 🪙 for {team}',
+    tPower:'⚡ {team} chat charged a POWER move!', tDefend:'🛡 {name} defended {team}', tHeal:'💚 {name} healed {team}',
+    sTwo:'🎵 {name}: you already have 2 songs waiting', sFull:'🎵 Song queue is full', sNotFound:'🎵 Not found: {q}', sAdded:'🎵 {name} added: {title}',
+    sNeedApp:'🎵 Song requests need the desktop app or bridge', sRetry:'🎵 Could not load the YouTube player, retrying…', sCant:'🎵 Can\'t play: {q} ({why})',
+    yt101:'blocked outside YouTube', yt100:'video removed', yt2:'bad video id', yt5:'player error', yt152:'YouTube player setup error', ytTimeout:'didn\'t start', ytBuffering:'stuck loading', ytOther:'error {code}',
+    mPrompt:'Comment <b>!req</b> + song title', mNow:'🎵 NOW PLAYING · {name}', mUpNext:'🎵 up next', mMore:'· {n} more queued',
+    iOver:'ROUND {n} OVER', iTop:'TOP THIS ROUND', iNone:'No viewer damage this round', iNext:'Next round', iJoin:'Comment {k1} or {k2} now to join!', iJoined:'👋 {name} joined {team}!',
+  },
+};
+function t(key, vars){
+  const d = I18N[settings.lang] || I18N.id;
+  let s = d[key];
+  if (s == null){ console.error('[i18n] missing text:', key); s = I18N.en[key] != null ? I18N.en[key] : key; }
+  return vars ? s.replace(/\{(\w+)\}/g, (m, k) => vars[k] != null ? vars[k] : '') : s;
+}
+// Keys present in one language but not the other (the playtest bot checks this is empty).
+function i18nMissing(){ const a = Object.keys(I18N.id), b = Object.keys(I18N.en); return a.filter(k => !b.includes(k)).concat(b.filter(k => !a.includes(k))); }
 
 /* ================= scaling ================= */
 const stage = $('#stage');
@@ -716,18 +882,26 @@ function renderHp(team){
   box.querySelector('.hpnum').textContent = `${Math.max(0, Math.ceil(m.hp))}/${m.maxHp}`;
   box.querySelector('.sh').textContent = team.shield > 0 ? `🛡 ${Math.ceil(team.shield)}` : '';
   team.el.mon.classList.toggle('shielded', team.shield > 0);
+  // HP KRITIS under 20%: pulsing red label on the HP box, and a heartbeat when it is hit
+  const crit = m.hp > 0 && pct < .2;
+  box.classList.toggle('critical', crit);
+  if (crit && m.hp < (team._lastHp ?? m.hp) && Date.now() - (team._beatAt || 0) > 1500){ team._beatAt = Date.now(); sfx.heartbeat(); }
+  team._lastHp = m.hp;
+  renderStatus();
 }
 function renderTeamMeta(team){
   team.el.hp.querySelector('.cnt').textContent = team.members.size;
   // No fans yet: the tag invites viewers in and a pulsing "comment 1/2" sign appears by the player.
   team.el.hp.querySelector('.team').classList.toggle('empty', !team.members.size);
+  team.el.hp.querySelector('.join').textContent = team.members.size ? '' : t('joinNow'); // only while empty: the tag reads "NAME · N fans" otherwise
   $('#cta' + team.key).hidden = team.members.size > 0;
   team.el.hp.querySelector('.lk').textContent = `❤ ${team.likes}/${settings.likesPerAttack}`;
   team.el.hp.querySelector('.pw').textContent = `⚡ ${team.power}/${settings.powerGoal}`;
   team.el.hp.querySelector('.likebar div').style.width = Math.min(100, team.likes / settings.likesPerAttack * 100) + '%';
   team.el.hp.querySelector('.powbar div').style.width = Math.min(100, team.power / settings.powerGoal * 100) + '%';
-  $('#powHint').textContent = `⚡ ${settings.powerGoal} cmds = POWER`;
-  $('#likeHint').textContent = `❤ ${settings.likesPerAttack} likes = free hit`;
+  $('#powHint').textContent = t('powHint', { n:settings.powerGoal });
+  $('#likeHint').textContent = t('likeHint', { n:settings.likesPerAttack });
+  renderStatus();
 }
 function renderBoards(){
   // Each team's top damage dealer this round, shown in its HP box.
@@ -735,7 +909,7 @@ function renderBoards(){
     const top = [...team.dmg.values()].sort((a, b) => b.dmg - a.dmg)[0];
     const el = team.el.hp.querySelector('.mvp');
     el.classList.toggle('none', !top);
-    el.textContent = top ? `👑 ${short(top.nickname)} · ${fmt(top.dmg)} dmg` : 'No hits yet — comment A!';
+    el.textContent = top ? t('mvpLine', { name:short(top.nickname), dmg:fmt(top.dmg) }) : t('noHits');
   }
 }
 function renderScore(){
@@ -743,13 +917,15 @@ function renderScore(){
   renderClock();
 }
 function renderClock(){
-  let t = 'ROUND ' + round;
+  // always "<round word> <n>" first: the tests and the playtest bot read the round from it
+  let html = t('round', { n:round });
   if (settings.roundSecs > 0){
     const s = Math.ceil(clock.left / 1000);
-    t += clock.overtime ? ' · OVERTIME' : ` · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    // "RONDE 2 · PERPANJANGAN" is too wide for the scoreboard: the second part goes on a second line
+    html += clock.overtime ? `<span class="ot2"><i> · </i>${t('overtime')}</span>` : ` · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }
   const el = $('#roundTag');
-  if (el.textContent !== t) el.textContent = t;
+  if (el._html !== html){ el._html = html; el.innerHTML = html; }
   el.classList.toggle('ot', clock.overtime);
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -770,10 +946,17 @@ const short = (s, max = 14) => {
 const msgEl = $('#msg');
 // The box shows at most two lines: a message with an explicit line break gets one line per part,
 // each cut with "…" if too long, so the second line (usually the move) is never pushed out.
-function say(html){
+// kind: 'battle' (default: what just happened in the fight), 'idle' (tips, greetings, hints) or
+// 'cpu'. Greetings wait while battle lines are fresh.
+let lastSayAt = 0, lastBattleAt = 0, sayGen = 0;
+function say(html, kind = 'battle'){
   if (html.includes('<br>')) html = html.split('<br>').map(l => `<div class="ln">${l}</div>`).join('');
+  lastSayAt = Date.now(); sayGen++;
+  if (kind === 'battle') lastBattleAt = lastSayAt;
   msgEl.style.opacity = 0; setTimeout(() => { msgEl.innerHTML = html; msgEl.style.opacity = 1; }, 60);
 }
+// A follow-up line (e.g. "1 more hit for a KO!") shown shortly after, unless something else was said meanwhile.
+function hint(html, ms = 700){ const g = sayGen; setTimeout(() => { if (sayGen === g && !koPending){ say(html, 'idle'); lastTipAt = Date.now(); } }, ms); }
 function teamSpan(k, text){ return `<span class="${k === 'R' ? 'hl' : 'hb'}">${esc(text)}</span>`; }
 
 /* ================= toasts ================= */
@@ -798,12 +981,12 @@ function joinToast(nickname, k, verb){
   const g = joinBurst[k], label = teams[k].label, cls = k === 'R' ? 'r' : 'b';
   if (verb !== 'switched' && g && g.el.isConnected){
     g.n++;
-    g.el.textContent = `+${g.n} joined ${label}!`;
+    g.el.textContent = t('tJoinMany', { n:g.n, team:label });
     g.el.style.animation = 'none'; void g.el.offsetWidth; g.el.style.animation = '';
     clearTimeout(g.el._timer); g.el._timer = setTimeout(() => g.el.remove(), 2700);
     return;
   }
-  const el = toast(`${short(nickname)} ${verb === 'switched' ? 'switched to' : verb === 'placed' ? 'was placed on' : 'joined'} ${label}!`, cls);
+  const el = toast(t(verb === 'switched' ? 'tSwitch' : verb === 'placed' ? 'tPlaced' : 'tJoin', { name:short(nickname), team:label }), cls);
   joinBurst[k] = verb !== 'switched' && el ? { el, n:1 } : null;
 }
 // Gift thank-yous: small gifts get a gold-ringed toast; 30+ coins a pill at the bottom of the
@@ -815,14 +998,14 @@ const THANKS_WAIT_MAX = 4;
 let thanksShowing = false;
 function giftThanks(a){
   const total = a.coins * a.repeat, cls = a.team === 'R' ? 'r' : 'b';
-  const thankToast = () => toast(`⭐ Thanks ${short(a.nickname)}! ${fmt(total)} 🪙`, cls + ' gift');
+  const thankToast = () => toast(t('tGift', { name:short(a.nickname), coins:fmt(total) }), cls + ' gift');
   if (total < 30) return thankToast();
   const d = document.createElement('div');
   d._asToast = thankToast;
   d.className = 'thx' + (total >= 100 ? ' ribbon' : '');
   d.innerHTML = `<div class="gi">${giftIcon(a.giftName, a.coins)}</div><div class="tt">
-    <div class="t1">Thank you <b>${esc(short(a.nickname))}</b>!</div>
-    <div class="t2">${esc(short(a.giftName || 'Gift'))}${a.repeat > 1 ? ' ×' + a.repeat : ''} · ${fmt(total)} 🪙 for ${esc(teams[a.team].label)}</div></div>`;
+    <div class="t1">${t('thxTitle', { name:esc(short(a.nickname)) })}</div>
+    <div class="t2">${t('thxSub', { gift:esc(short(a.giftName || 'Gift')) + (a.repeat > 1 ? ' ×' + a.repeat : ''), coins:fmt(total), team:esc(teams[a.team].label) })}</div></div>`;
   thanksQueue.push(d);
   // a long backlog must not lag behind the battle: the oldest waiting pill is thanked with a
   // toast now (ribbons keep their turn)
@@ -844,26 +1027,81 @@ function nextThanks(){
 }
 
 /* ================= sound ================= */
-let actx = null;
-function beep(freq, dur, type = 'square', vol = .05, slide = 0){
-  if (!settings.sound) return;
+// Everything is synthesized with WebAudio (no audio files), through one master gain so the
+// game never gets loud next to the streamer's voice and music. Off with "Sound effects".
+let actx = null, master = null, noiseBuf = null;
+function audio(){
+  if (!settings.sound) return null;
   try{
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (!actx){
+      actx = new (window.AudioContext || window.webkitAudioContext)();
+      master = actx.createGain(); master.gain.value = .8; master.connect(actx.destination);
+    }
     if (actx.state === 'suspended') actx.resume();
-    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
-    o.type = type; o.frequency.setValueAtTime(freq, t);
-    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur);
+    return actx;
+  }catch(e){ return null; }
+}
+function beep(freq, dur, type = 'square', vol = .05, slide = 0, delay = 0){
+  const a = audio(); if (!a) return;
+  try{
+    const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(freq, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t0 + dur);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g).connect(master); o.start(t0); o.stop(t0 + dur + .02);
+  }catch(e){}
+}
+// Filtered noise with an attack/release envelope (crowd roar).
+function noise(dur, vol, freq, q = .8, attack = .15, delay = 0){
+  const a = audio(); if (!a) return;
+  try{
+    if (!noiseBuf){
+      noiseBuf = a.createBuffer(1, a.sampleRate * 2, a.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime + delay;
+    src.buffer = noiseBuf; src.loop = true;
+    f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + attack); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    src.connect(f).connect(g).connect(master); src.start(t0); src.stop(t0 + dur + .05);
+  }catch(e){}
+}
+// A held chord (goal horn): detuned sawtooths through a low-pass filter.
+function chord(freqs, dur, vol){
+  const a = audio(); if (!a) return;
+  try{
+    const f = a.createBiquadFilter(), g = a.createGain(), t0 = a.currentTime;
+    f.type = 'lowpass'; f.frequency.value = 1400;
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + .06); g.gain.setValueAtTime(vol, t0 + dur * .7); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    f.connect(g).connect(master);
+    for (const fr of freqs) for (const dt of [-4, 4]){ const o = a.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr; o.detune.value = dt; o.connect(f); o.start(t0); o.stop(t0 + dur + .02); }
+  }catch(e){}
+}
+// Referee whistle: a high tone with a fast warble.
+function whistle(dur, delay = 0){
+  const a = audio(); if (!a) return;
+  try{
+    const o = a.createOscillator(), lfo = a.createOscillator(), lg = a.createGain(), g = a.createGain(), t0 = a.currentTime + delay;
+    o.type = 'sine'; o.frequency.value = 2650; lfo.frequency.value = 28; lg.gain.value = 110;
+    lfo.connect(lg).connect(o.frequency);
+    g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.035, t0 + .02); g.gain.setValueAtTime(.035, t0 + dur - .04); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+    o.connect(g).connect(master); o.start(t0); lfo.start(t0); o.stop(t0 + dur + .02); lfo.stop(t0 + dur + .02);
   }catch(e){}
 }
 const sfx = {
   hit(tier){ beep(220 - tier * 30, .15 + tier * .08, 'square', .05, -120); if (tier >= 2) beep(90, .4, 'sawtooth', .05, -50); },
-  crit(){ beep(880, .08); setTimeout(() => beep(1320, .12), 70); },
-  heal(){ beep(520, .1, 'sine', .06, 300); setTimeout(() => beep(780, .15, 'sine', .06, 300), 90); },
+  crit(){ beep(880, .08); beep(1320, .12, 'square', .05, 0, .07); },
+  heal(){ beep(520, .1, 'sine', .06, 300); beep(780, .15, 'sine', .06, 300, .09); },
   join(){ beep(660, .06, 'triangle', .04); },
   faint(){ beep(400, .8, 'triangle', .07, -340); },
-  win(){ [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .18, 'square', .05), i * 120)); },
+  win(){ [523, 659, 784, 1046].forEach((f, i) => beep(f, .18, 'square', .05, 0, i * .12)); },
+  crowd(){ noise(1.8, .09, 900, .6, .25); noise(1.4, .05, 2200, 1.2, .2, .15); },          // KO: crowd roar
+  horn(){ chord([233, 294, 349], 1.1, .022); },                                            // ULTRA gift: goal horn
+  whistle(){ whistle(.16); whistle(.45, .24); },                                           // round start
+  heartbeat(){ beep(62, .14, 'sine', .14, -10); beep(55, .16, 'sine', .11, -10, .2); },     // HP KRITIS
+  jingle(){ [784, 988, 1175, 1568].forEach((f, i) => beep(f, .16, 'triangle', .05, 0, i * .09)); beep(2093, .3, 'sine', .03, 0, .4); }, // follow
+  combo(n){ beep(440 + Math.min(n, 40) * 18, .07, 'triangle', .035); },
+  greet(){ beep(880, .07, 'sine', .03); beep(1175, .1, 'sine', .03, 0, .08); },
 };
 
 /* ================= players ================= */
@@ -880,6 +1118,7 @@ function joinTeam(user, nickname, k, auto){
   raiseDifficulty();
   renderTeamMeta(teams.R); renderTeamMeta(teams.B);
   joinToast(nickname, k, p ? 'switched' : auto ? 'placed' : 'joined');
+  interJoined(nickname, k);
   sfx.join();
   return k;
 }
@@ -1039,13 +1278,13 @@ function pickTierGift(t){
   return withPic || { name:t.def[0], coins:t.def[1] };
 }
 // short effect names so "effect + damage" fits one line of the narrow right-hand column
-const GUIDE_LABEL = { 'Special move':'Special', 'Power move':'Power', 'ULTIMATE':'ULTRA' };
+const GUIDE_LABEL = ['fxQuick', 'fxSpecial', 'fxPower', 'fxUltra'];
 function renderGiftGuide(){
-  $('#giftGuide').innerHTML = '<h5>GIFTS</h5>' + GIFT_TIERS.map((t, i) => {
-    const g = pickTierGift(t);
+  $('#giftGuide').innerHTML = `<h5>${t('gifts')}</h5>` + GIFT_TIERS.map((tier, i) => {
+    const g = pickTierGift(tier);
     return `<div class="grow${i === 3 ? ' t3' : ''}"><div class="gi">${giftIcon(g.name, g.coins)}</div>
       <div class="gt"><div class="gn"><span>${esc(g.name)}</span><b>${fmt(g.coins)}🪙</b></div>
-      <div class="ge"><span>${GUIDE_LABEL[t.effect] || t.effect}</span><em>−${Math.round(giftEventPct(g.coins, 1) * 100)}% HP</em></div></div></div>`;
+      <div class="ge"><span>${t(GUIDE_LABEL[i])}</span><em>−${Math.round(giftEventPct(g.coins, 1) * 100)}% HP</em></div></div></div>`;
   }).join('');
 }
 function setGiftCatalog(list){
@@ -1072,16 +1311,16 @@ async function doAttack(a){
             : a.source === 'power' ? POWER_PCT
             : a.source === 'follow' ? FOLLOW_PCT
             : a.pct || 0;
-  let dmg = Math.max(1, Math.round(dm.maxHp * pct * mult * (crit ? 2 : 1) * dmgMult() * (0.9 + Math.random() * .2)));
+  let dmg = Math.max(1, Math.round(dm.maxHp * pct * mult * (crit ? 2 : 1) * dmgMult() * comebackMult(a.team) * (0.9 + Math.random() * .2)));
   if (a.source === 'gift') dmg = Math.min(dmg, Math.round(dm.maxHp * GIFT_CAP));
   // A player is already down (knocked out by a comment volley): replay this attack after the knockout.
   if (dm.hp <= 0) return deferPastKo(a, a.team);
   if (am.hp <= 0) return deferPastKo(a, other(a.team));
 
   let who;
-  if (a.source === 'like') who = `${teamSpan(a.team, att.label)} fans' likes`;
-  else if (a.source === 'follow') who = `${esc(short(a.nickname))}'s follow`;
-  else if (a.source === 'power') who = `⚡ ${teamSpan(a.team, att.label)} chat POWER`;
+  if (a.source === 'like') who = t('byLikes', { team:teamSpan(a.team, att.label) });
+  else if (a.source === 'follow') who = t('byFollow', { name:esc(short(a.nickname)) });
+  else if (a.source === 'power') who = t('byPower', { team:teamSpan(a.team, att.label) });
   else if (a.source === 'comment'){
     const names = [...new Set(a.users.map(u => short(u.nickname)))];
     who = esc(names.slice(0, 2).join(', ')) + (names.length > 2 ? ` +${names.length - 2}` : '');
@@ -1095,12 +1334,12 @@ async function doAttack(a){
     const gname = giftIcon(a.giftName, a.coins) + ' ' + esc(short(a.giftName || 'Gift')) + (a.repeat > 1 ? ` ×${a.repeat}` : '');
     const from0 = center(att.el.mon);
     const pop = addFx('giftpop', from0.x + (a.team === 'R' ? 0 : -118), from0.y + (a.team === 'R' ? -112 : 12), null, giftIcon(a.giftName, a.coins)); setTimeout(() => pop.remove(), 1400);
-    say(`${who} · ${gname} <span class="gold">(${fmt(total)} 🪙)</span><br>${teamSpan(a.team, am.name)} used <b>${move.toUpperCase()}</b>!`);
-  } else say(`${who}: ${teamSpan(a.team, am.name)} used <b>${move.toUpperCase()}</b>!${xs}`);
+    say(`${who} · ${gname} <span class="gold">(${fmt(total)} 🪙)</span><br>${t('usedGift', { team:teamSpan(a.team, am.name), move:move.toUpperCase() })}`);
+  } else say(t('used', { who, team:teamSpan(a.team, am.name), move:move.toUpperCase(), xs }));
 
   const from = center(att.el.mon), to = center(def.el.mon);
   retrigger(att.el.mon, a.team === 'R' ? 'lungeR' : 'lungeB');
-  if (tier === 3){ flash(); quake(); }
+  if (tier === 3){ flash(); quake(); if (a.source === 'gift') sfx.horn(); }
   await projectile(from, to, T.fx, tier);
 
   // While the ball flew, either player may have been knocked out: the attack replays next round.
@@ -1120,22 +1359,20 @@ async function doAttack(a){
   sfx.hit(tier); if (crit) sfx.crit();
   renderHp(def);
 
-  const credit = (user, nickname, d) => {
-    const rec = att.dmg.get(user) || { nickname, dmg:0 };
-    rec.dmg += d; rec.nickname = nickname; att.dmg.set(user, rec);
-  };
-  if (a.source === 'comment') for (const u of a.users) credit(u.user, u.nickname, dmg / a.hits);
-  else if (a.user) credit(a.user, a.nickname, dmg);
+  if (a.source === 'comment') for (const u of a.users) creditDamage(att, u.user, u.nickname, dmg / a.hits);
+  else if (a.user) creditDamage(att, a.user, a.nickname, dmg);
   renderBoards();
+  comboHit(a.team, a.source === 'comment' ? a.hits : 1);
+  checkOneMore(a.team);
   if (a.source === 'gift'){
     const ring = addFx('star-ring', to.x, to.y); setTimeout(() => ring.remove(), 750);
     giftThanks(a);
   }
 
   await wait(160);
-  if (crit && mult > 1) { say(`<span class="gold">A critical hit!</span> It's super effective!`); await wait(380); }
-  else if (crit) { say(`<span class="gold">A critical hit!</span>`); await wait(320); }
-  else if (mult > 1) { say(`It's super effective!`); await wait(320); }
+  if (crit && mult > 1) { say(t('critSuper')); await wait(380); }
+  else if (crit) { say(t('crit')); await wait(320); }
+  else if (mult > 1) { say(t('superEff')); await wait(320); }
 
   if (dm.hp <= 0) await knockout(att, def);
 }
@@ -1146,7 +1383,7 @@ async function doHeal(h){
   const amount = Math.round(m.maxHp * h.pct);
   const before = m.hp;
   m.hp = Math.min(m.maxHp, m.hp + amount);
-  say(`${esc(short(h.nickname))} ${h.reason}! ${teamSpan(h.team, m.name)} recovered HP!`);
+  say(t('healShare', { name:esc(short(h.nickname)), team:teamSpan(h.team, m.name) }));
   const p = center(team.el.mon);
   burstAt(p, '#59ff8c');
   popup(p, '+' + fmt(m.hp - before) + ' HP', 'heal');
@@ -1157,25 +1394,29 @@ async function doHeal(h){
 
 async function knockout(winner, loser){
   koStart(); koRunning = true;
-  say(`${teamSpan(loser.key, loser.mon.name)} is knocked out!`);
+  say(t('koOut', { team:teamSpan(loser.key, loser.mon.name) }));
   sfx.faint();
   loser.el.mon.classList.add('faint');
   await wait(1100);
   winner.score++;
   const mvp = [...winner.dmg.entries()].sort((a, b) => b[1].dmg - a[1].dmg)[0];
-  const mvpText = mvp ? `MVP: ${short(mvp[1].nickname)} · ${fmt(mvp[1].dmg)} dmg` : 'Victory!';
+  if (mvp){ const s = sessionRec(mvp[0], mvp[1].nickname); if (s) s.mvp++; const m = memRec(mvp[0], mvp[1].nickname); if (m) m.mvp = (m.mvp || 0) + 1; lbDirty = true; saveMemory(); }
+  // the round's top 3 damage dealers (both teams) for the intermission
+  const top = ['R', 'B'].flatMap(k => [...teams[k].dmg.values()].map(r => ({ k, nickname:r.nickname, dmg:r.dmg }))).sort((a, b) => b.dmg - a.dmg).slice(0, 3);
   renderBanner(winner);
-  $('#bannerSub').textContent = '👑 ' + mvpText;
+  $('#bannerSub').textContent = mvp ? t('bannerMvp', { name:short(mvp[1].nickname), dmg:fmt(mvp[1].dmg) }) : t('victory');
   $('#banner').classList.add('show');
-  sfx.win(); flash();
-  say(`${teamSpan(winner.key, winner.label)} wins round ${round}! ${mvp ? `👑 MVP <b>${esc(short(mvp[1].nickname))}</b>` : ''}`);
+  sfx.win(); sfx.crowd(); flash();
+  say(t('winRound', { team:teamSpan(winner.key, winner.label), n:round, mvp:mvp ? t('mvpTag', { name:esc(short(mvp[1].nickname)) }) : '' }));
   renderScore();
-  // banner is shown at real time (not sped up) so viewers can read it
+  // banner and intermission run at real time (not sped up) so viewers can read them
   await new Promise(r => setTimeout(r, Math.max(1600, 3200 / Math.sqrt(speed()))));
   $('#banner').classList.remove('show');
+  await intermission(top);
   nextRound();
   koRunning = false; koEnd();
-  say(`Round ${round}! ${teamSpan('R', teams.R.mon.name)} and ${teamSpan('B', teams.B.mon.name)} come back stronger!`);
+  say(t('roundStart', { n:round, r:teamSpan('R', teams.R.mon.name), b:teamSpan('B', teams.B.mon.name) }));
+  sfx.whistle();
   await wait(1200);
 }
 
@@ -1188,9 +1429,228 @@ function renderBanner(winner){
 function nextRound(){
   round++;
   setDifficulty(); resetClock();
-  for (const t of Object.values(teams)){ t.dmg.clear(); t.shield = 0; }
+  for (const tm of Object.values(teams)){ tm.dmg.clear(); tm.shield = 0; }
+  resetCombos(); oneMoreAt.R = oneMoreAt.B = 0;
   newMonster(teams.R); newMonster(teams.B);
-  renderBoards(); renderScore(); saveScores();
+  renderBoards(); renderScore(); saveScores(); renderStatus();
+}
+
+/* ================= hype: combo, comeback, power ready, "1 more hit" ================= */
+// COMEBACK: a team more than 40 points of HP % behind the other deals ×1.5 (viewer damage only).
+function comebackOn(k){
+  const a = teams[k].mon, b = teams[other(k)].mon;
+  return !!(a && b && a.hp > 0 && b.hp > 0 && b.hp / b.maxHp - a.hp / a.maxHp > .4);
+}
+function comebackMult(k){ return comebackOn(k) ? 1.5 : 1; }
+// COMBO: hits from one team, each within 3s of the previous one.
+const combo = { R:{ n:0, t:0, timer:null }, B:{ n:0, t:0, timer:null } };
+function comboHit(k, hits = 1){
+  const c = combo[k], now = Date.now(), before = c.n;
+  c.n = now - c.t <= 3000 ? c.n + hits : hits; c.t = now;
+  clearTimeout(c.timer); c.timer = setTimeout(() => { c.n = 0; renderStatus(); }, 3000);
+  if (c.n >= 3 && Math.floor(c.n / 5) > Math.floor(before / 5)) sfx.combo(c.n);
+  renderStatus(k);
+}
+function resetCombos(){ for (const k of ['R', 'B']){ clearTimeout(combo[k].timer); combo[k].n = 0; } }
+// The status column next to each player: COMBO ×n (grows with n), COMEBACK ×1.5, POWER SIAP.
+const statusState = { R:'', B:'' }, comebackWas = { R:false, B:false };
+function renderStatus(bump){
+  if (!teams.R.mon || !teams.B.mon) return;
+  for (const k of ['R', 'B']){
+    // pills only for a team with fans (an empty team shows its "comment 1/2" sign in this spot)
+    const tm = teams[k], c = combo[k], cb = comebackOn(k) && tm.members.size > 0, pr = tm.members.size > 0 && tm.power >= settings.powerGoal * .9;
+    if (cb && !comebackWas[k] && !koPending) hint(t('comebackOn', { team:teamSpan(k, tm.label) }), 300);
+    comebackWas[k] = cb;
+    const n = c.n >= 3 ? c.n : 0, size = Math.min(36, 16 + Math.round(Math.sqrt(n) * 3.2));
+    const key = [n, cb, pr, settings.lang].join('|'), el = $('#st' + k);
+    if (key === statusState[k] && bump !== k) continue;
+    statusState[k] = key;
+    el.innerHTML = (n ? `<div class="combo${bump === k ? ' pop' : ''}"><small>${t('combo')}</small><b style="font-size:${size}px">×${n}!</b></div>` : '')
+      + (cb ? `<div class="pill cb">${t('comeback')}</div>` : '')
+      + (pr ? `<div class="pill pr">${t('powerReady')}</div>` : '');
+  }
+}
+// After a hit: if the next single comment hit from k would knock the other player out, say so.
+const oneMoreAt = { R:0, B:0 };
+function checkOneMore(k){
+  const def = teams[other(k)], dm = def.mon, now = Date.now();
+  if (!dm || dm.hp <= 0 || koPending || !teams[k].members.size || now - oneMoreAt[k] < 5000) return;
+  const minHit = dm.maxHp * commentPct * dmgMult() * comebackMult(k) * .9;
+  if (dm.hp + def.shield <= minHit){ oneMoreAt[k] = now; hint(t('oneMore', { team:teamSpan(k, teams[k].label) })); }
+}
+
+/* ================= viewers: session totals, memory across streams ================= */
+// Session leaderboard (this page load): damage and MVPs per viewer. The CPU is never counted.
+const session = new Map(); // user -> { nickname, dmg, mvp }
+let lbDirty = true;
+function sessionRec(user, nickname){
+  if (!user || user === CPU_USER.user) return null;
+  let r = session.get(user);
+  if (!r){ r = { nickname, dmg:0, mvp:0 }; session.set(user, r); }
+  if (nickname) r.nickname = nickname;
+  return r;
+}
+// Viewer memory on this computer (localStorage "mb_viewers"): name, MVPs, total damage, last
+// seen; the 500 most recently seen are kept. Used to greet regulars when they come back.
+const MEM_MAX = 500, sessionStart = Date.now();
+const memory = (() => { const m = store.get('viewers', {}); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; })();
+// Regulars: seen in an earlier stream and did something worth remembering.
+const regulars = new Set(Object.keys(memory).filter(u => { const r = memory[u]; return r && r.seen < sessionStart && (r.mvp > 0 || r.dmg >= 1); }));
+let memDirty = false;
+function memRec(user, nickname){
+  if (!user || user === CPU_USER.user || user === 'anon') return null;
+  let r = memory[user];
+  if (!r || typeof r !== 'object') r = memory[user] = { n:'', mvp:0, dmg:0, seen:0 };
+  if (nickname) r.n = String(nickname).slice(0, 40);
+  r.seen = Date.now(); memDirty = true;
+  return r;
+}
+function saveMemory(){
+  if (!memDirty) return; memDirty = false;
+  const keys = Object.keys(memory);
+  if (keys.length > MEM_MAX) keys.sort((a, b) => (memory[b].seen || 0) - (memory[a].seen || 0)).slice(MEM_MAX).forEach(k => delete memory[k]);
+  store.set('viewers', memory);
+}
+setInterval(saveMemory, 15000);
+addEventListener('beforeunload', saveMemory);
+// Damage credit for a viewer: round MVP race (team.dmg), session leaderboard and memory.
+function creditDamage(team, user, nickname, d){
+  if (!user || user === CPU_USER.user) return;
+  const rec = team.dmg.get(user) || { nickname, dmg:0 };
+  rec.dmg += d; rec.nickname = nickname; team.dmg.set(user, rec);
+  const s = sessionRec(user, nickname); if (s) s.dmg += d;
+  const m = memRec(user, nickname); if (m) m.dmg = Math.round((m.dmg || 0) + d);
+  lbDirty = true;
+}
+// "TOP TODAY" card: top 3 of the session, taking turns with "MORE WAYS" every 10s.
+let paneTop = false;
+function renderLeaderboard(){
+  lbDirty = false;
+  const top = [...session.values()].filter(r => r.dmg > 0).sort((a, b) => b.dmg - a.dmg).slice(0, 3);
+  const medals = ['🥇', '🥈', '🥉'];
+  $('#paneTop').innerHTML = `<h5>${t('topToday')}</h5>` + [0, 1, 2].map(i => { const r = top[i];
+    return r ? `<div class="lbrow"><span class="nm">${medals[i]} ${esc(short(r.nickname, 10))}</span>${r.mvp ? `<span class="mv">👑×${r.mvp}</span>` : ''}<b>${fmt(r.dmg)}</b></div>`
+             : `<div class="lbrow"><span class="nm" style="opacity:.5">${medals[i]} —</span></div>`; }).join('')
+    + `<div class="lbfoot">${t('lbFoot')}</div>`;
+  return top.length;
+}
+function showPane(top){
+  paneTop = top;
+  $('#paneTop').classList.toggle('off', !top); $('#paneWays').classList.toggle('off', top);
+  $('#paneTop').setAttribute('aria-hidden', String(!top)); $('#paneWays').setAttribute('aria-hidden', String(top));
+}
+setInterval(() => { if (paneTop && lbDirty) renderLeaderboard(); }, 1000);
+setInterval(() => {
+  if (paneTop) return showPane(false);
+  if (renderLeaderboard()) showPane(true);   // nobody has damage yet: keep "MORE WAYS"
+}, 10000);
+
+/* ================= greetings ================= */
+// A viewer who enters the LIVE gets a greeting in the message bar: at most one every 4s,
+// arrivals in between are grouped ("👋 Halo Rizky, Ana +5!"). Greetings wait while battle
+// lines are fresh; after 6s of waiting they go to a toast instead. Regulars get their own line.
+const GREET_GAP_MS = 4000;
+const greetQ = { names:[], back:[], since:0, last:0 };
+const greetedAt = new Map(); // user -> time greeted (once per 10 min, TikTok repeats "member")
+let greetSeq = 0;
+function greetViewer(user, nickname, back){
+  if (!user || user === 'anon') return;
+  const now = Date.now();
+  if (now - (greetedAt.get(user) || 0) < 600000) return;
+  greetedAt.set(user, now);
+  if (greetedAt.size > 2000) for (const [u, t0] of greetedAt) if (now - t0 > 600000) greetedAt.delete(u);
+  if (!greetQ.names.length && !greetQ.back.length) greetQ.since = now;
+  if (back && greetQ.back.length < 3) greetQ.back.push({ user, nickname });
+  else if (!greetQ.names.some(x => x.user === user)) greetQ.names.push({ user, nickname, t:now });
+  if (greetQ.names.length > 60) greetQ.names.splice(0, greetQ.names.length - 60);
+}
+function greetTick(){
+  const now = Date.now();
+  greetQ.names = greetQ.names.filter(x => now - x.t < 20000);   // stale arrivals are not greeted any more
+  if ((!greetQ.names.length && !greetQ.back.length) || now - greetQ.last < GREET_GAP_MS) return;
+  const fresh = now - lastBattleAt < 2500 || (koPending && !$('#inter').classList.contains('show'));
+  const asToast = fresh && now - greetQ.since >= 6000;
+  if (fresh && !asToast) return;
+  greetQ.last = now; greetQ.since = now;
+  let html, plain;
+  const b = greetQ.back.shift();
+  if (b){
+    const r = memory[b.user] || {}, name = esc(short(b.nickname));
+    html = r.mvp > 0 ? t('backMvp', { name, n:r.mvp }) : t('backDmg', { name, dmg:fmt(r.dmg || 0) });
+    plain = r.mvp > 0 ? t('backMvp', { name:short(b.nickname), n:r.mvp }) : t('backDmg', { name:short(b.nickname), dmg:fmt(r.dmg || 0) });
+  } else {
+    const list = greetQ.names.splice(0), shown = list.slice(-2).reverse().map(x => short(x.nickname, 12));
+    const names = shown.join(', ') + (list.length > 2 ? ` +${list.length - 2}` : '');
+    const allIn = list.every(x => players.has(x.user));
+    html = t(allIn ? 'greetIn' : 'greetNew', { names:esc(names), k1:'<span class="k kr">1</span>', k2:'<span class="k kb">2</span>' });
+    plain = t('greetToast', { names });
+  }
+  const gid = ++greetSeq;
+  if (asToast){ const el = toast(plain, 'greet'); if (el) el.dataset.gid = gid; }
+  else { say(`<span class="greet" data-gid="${gid}">${html}</span>`, 'idle'); lastTipAt = now; lastGreetAt = now; }
+  sfx.greet();
+}
+let lastGreetAt = 0;
+setInterval(greetTick, 500);
+
+/* ================= follow thank-you ================= */
+// "❤️ TERIMA KASIH SUDAH FOLLOW, X!" ribbon + jingle, one at a time; a burst is grouped.
+const followQ = [];
+const followThanked = new Set();
+let followShowing = false;
+function followThanks(user, nickname, k){
+  if (followThanked.has(user)) return;            // TikTok sometimes repeats a follow
+  followThanked.add(user);
+  const last = followQ[followQ.length - 1];
+  if (last && last.k === k && followQ.length >= 1) { last.more++; return; }
+  followQ.push({ nickname, k, more:0 });
+  if (!followShowing) nextFollow();
+}
+function nextFollow(){
+  const f = followQ.shift();
+  followShowing = !!f; if (!f) return;
+  const d = document.createElement('div');
+  d.className = 'fol';
+  const name = short(f.nickname, 14) + (f.more ? ` +${f.more}` : '');
+  d.innerHTML = `<div class="f1">${esc(t('followTitle', { name }))}</div><div class="f2">${esc(t('followSub', { team:teams[f.k].label }))}</div>`;
+  $('#follow').appendChild(d);
+  sfx.jingle();
+  const ms = followQ.length ? 2200 : 3200;
+  d.style.animationDuration = ms + 'ms';
+  setTimeout(() => { d.remove(); nextFollow(); }, ms);
+}
+
+/* ================= intermission ================= */
+// After the KO banner: ~5s over the pitch with the round's top 3, the score and a countdown.
+// The KO flag stays up: comment attacks are ignored, joins work (and show here), gifts and
+// likes wait in the queue and land next round.
+let interTimer = null;
+function interJoinLine(){ return t('iJoin', { k1:'<kbd class="kr">1</kbd>', k2:'<kbd class="kb">2</kbd>' }); }
+async function intermission(top){
+  const el = $('#inter');
+  const rows = top.length ? top.map((r, i) => `<div class="irow"><span class="${r.k === 'R' ? 'r' : 'b'}">${['🥇', '🥈', '🥉'][i]} ${esc(short(r.nickname))}</span><span>${fmt(r.dmg)} dmg</span></div>`).join('')
+                          : `<div class="inone">${t('iNone')}</div>`;
+  el.innerHTML = `<div class="ih">${t('iOver', { n:round })}</div>
+    <div class="isc"><span class="r" style="color:#ff8a98">${esc(teams.R.label)}</span><b>${teams.R.score}</b>–<b>${teams.B.score}</b><span style="color:#8cc0ff">${esc(teams.B.label)}</span></div>
+    <div class="itop"><h6>${t('iTop')}</h6>${rows}</div>
+    <div class="inext">${t('iNext')} <b class="cd"></b></div>
+    <div class="ijoin">${koJoin ? esc(t('iJoined', { name:short(koJoin.nickname), team:teams[koJoin.k].label })) : interJoinLine()}</div>`;
+  koJoin = null;
+  el.classList.add('show');
+  const ms = Math.max(3000, 5000 / Math.sqrt(speed())), end = Date.now() + ms, cd = el.querySelector('.cd');
+  const tick = () => { const n = Math.max(1, Math.ceil((end - Date.now()) / 1000)); if (cd.textContent !== String(n)){ cd.textContent = n; cd.classList.remove('tick'); void cd.offsetWidth; cd.classList.add('tick'); } };
+  tick(); clearInterval(interTimer); interTimer = setInterval(tick, 100);
+  await new Promise(r => setTimeout(r, ms));
+  clearInterval(interTimer);
+  el.classList.remove('show');
+}
+let koJoin = null; // the last viewer who joined while the KO banner showed: named when the intermission opens
+function interJoined(nickname, k){
+  const el = $('#inter');
+  if (!el.classList.contains('show')){ if (koPending) koJoin = { nickname, k }; return; }
+  const j = el.querySelector('.ijoin'); if (!j) return;
+  j.textContent = t('iJoined', { name:short(nickname), team:teams[k].label });
+  j.classList.remove('new'); void j.offsetWidth; j.classList.add('new');
 }
 
 /* ================= event intake (from bridge or simulator) ================= */
@@ -1198,7 +1658,14 @@ function handleEvent(e){
   if (!e || !e.type) return;
   const user = e.user || e.nickname || 'anon', nickname = e.nickname || e.user || 'Viewer';
   if (REAL_EVENTS.has(e.type)) realEvent(user);
+  if (REAL_EVENTS.has(e.type) || e.type === 'member'){
+    // a regular from an earlier stream is welcomed back the first time they show up
+    if (regulars.has(user)){ regulars.delete(user); greetViewer(user, nickname, true); }
+    memRec(user, nickname);
+  }
   switch (e.type){
+    case 'member': greetViewer(user, nickname, false); break;   // viewer entered the LIVE
+    case 'viewers': viewerCount = Math.max(0, Number(e.count) || 0); break;
     case 'comment': {
       // Normalize: full-width characters (１, Ａ), invisible characters, surrounding spaces.
       const raw = String(e.text || '').normalize('NFKC').replace(/[\u200B-\u200F\u2060\uFEFF]/g, '').trim();
@@ -1244,6 +1711,7 @@ function handleEvent(e){
     }
     case 'follow': {
       const team = teamOf(user, nickname);
+      followThanks(user, nickname, team);
       enqueue({ kind:'attack', source:'follow', team, user, nickname });
       break;
     }
@@ -1254,27 +1722,28 @@ function handleEvent(e){
     }
   }
 }
+let viewerCount = 0; // from TikTok's "viewers" events (not shown: TikTok's own header covers the top band)
 /* ================= comment commands (A / D / H) ================= */
 // Commands are collected for a moment and resolved together, so a busy chat
 // becomes one big team volley instead of hundreds of separate animations.
 const lastCmd = new Map();
 const pending = { R:{ a:[], d:[], h:[] }, B:{ a:[], d:[], h:[] } };
 function chatCommand(user, nickname, cmd){
-  const k = teamOf(user, nickname), t = teams[k]; // a viewer who has not joined is placed now, even during a knockout
+  const k = teamOf(user, nickname), tm = teams[k]; // a viewer who has not joined is placed now, even during a knockout
   if (koPending) return 'ignored (KO in progress)';
   const now = Date.now(), last = lastCmd.get(user) || 0;
   if (now - last < settings.cmdCooldown * 1000) return 'cooldown (too soon)'; // per-viewer cooldown stops spam
   lastCmd.set(user, now);
   pending[k][cmd].push({ user, nickname });
   scheduleFlush();
-  t.power++;
-  if (t.power >= settings.powerGoal){
-    t.power -= settings.powerGoal;
-    toast(`⚡ ${t.label} chat charged a POWER move!`, k === 'R' ? 'r' : 'b');
+  tm.power++;
+  if (tm.power >= settings.powerGoal){
+    tm.power -= settings.powerGoal;
+    toast(t('tPower', { team:tm.label }), k === 'R' ? 'r' : 'b');
     pending[k].powerReady = (pending[k].powerReady || 0) + 1;
   }
-  renderTeamMeta(t); markActive();
-  return (cmd === 'a' ? 'attack' : cmd === 'd' ? 'shield' : 'heal') + ' for ' + t.label;
+  renderTeamMeta(tm); markActive();
+  return (cmd === 'a' ? 'attack' : cmd === 'd' ? 'shield' : 'heal') + ' for ' + tm.label;
 }
 // Recent comments, shown in the ⚙ panel to check what the game receives from TikTok.
 const commentLog = [];
@@ -1298,24 +1767,24 @@ function shieldGain(user, now){
 }
 function flushCommands(){
   for (const k of ['R', 'B']){
-    const p = pending[k], t = teams[k], m = t.mon, pos = center(t.el.mon);
+    const p = pending[k], tm = teams[k], m = tm.mon, pos = center(tm.el.mon);
     if (koPending || m.hp <= 0){ p.a = []; p.d = []; p.h = []; continue; } // nothing lands during a knockout; POWER waits
     if (p.d.length){
-      const before = t.shield, now = Date.now();
+      const before = tm.shield, now = Date.now();
       const gain = p.d.reduce((s, u) => s + shieldGain(u.user, now), 0);
-      t.shield = Math.min(m.maxHp * SHIELD_CAP, t.shield + gain * m.maxHp);
-      if (t.shield > before){ popup(pos, '🛡 +' + fmt(t.shield - before), 'shield'); sfx.join(); }
-      renderHp(t);
-      toast(`🛡 ${short(p.d[0].nickname)}${p.d.length > 1 ? ' +' + (p.d.length - 1) : ''} defended ${t.label}`, k === 'R' ? 'r' : 'b');
+      tm.shield = Math.min(m.maxHp * SHIELD_CAP, tm.shield + gain * m.maxHp);
+      if (tm.shield > before){ popup(pos, '🛡 +' + fmt(tm.shield - before), 'shield'); sfx.join(); }
+      renderHp(tm);
+      toast(t('tDefend', { name:short(p.d[0].nickname) + (p.d.length > 1 ? ' +' + (p.d.length - 1) : ''), team:tm.label }), k === 'R' ? 'r' : 'b');
       p.d = [];
     }
     if (p.h.length){
       const before = m.hp;
       m.hp = Math.min(m.maxHp, m.hp + p.h.length * m.maxHp * HEAL_PCT);
       if (m.hp > before){ burstAt(pos, '#59ff8c'); popup(pos, '+' + fmt(m.hp - before) + ' HP', 'heal'); sfx.heal(); }
-      toast(`💚 ${short(p.h[0].nickname)}${p.h.length > 1 ? ' +' + (p.h.length - 1) : ''} healed ${t.label}`, k === 'R' ? 'r' : 'b');
+      toast(t('tHeal', { name:short(p.h[0].nickname) + (p.h.length > 1 ? ' +' + (p.h.length - 1) : ''), team:tm.label }), k === 'R' ? 'r' : 'b');
       p.h = [];
-      renderHp(t);
+      renderHp(tm);
     }
     if (p.a.length){ quickVolley(k, p.a); p.a = []; }
     while (p.powerReady > 0){ p.powerReady--; enqueue({ kind:'attack', source:'power', team:k }); }
@@ -1336,18 +1805,18 @@ function quickVolley(k, users, opts = {}){
   const hits = users.length, T = TYPES[am.type];
   const crit = !opts.cpu && Math.random() < .1;
   const pct = opts.cpu ? opts.pct : hits * commentPct;
-  const dmg = Math.max(1, Math.round(dm.maxHp * pct * (crit ? 2 : 1) * dmgMult() * (0.9 + Math.random() * .2)));
+  const dmg = Math.max(1, Math.round(dm.maxHp * pct * (crit ? 2 : 1) * dmgMult() * (opts.cpu ? 1 : comebackMult(k)) * (0.9 + Math.random() * .2)));
   const absorbed = Math.min(def.shield, dmg);
   def.shield -= absorbed;
   dm.hp = Math.max(0, dm.hp - (dmg - absorbed));
-  if (!opts.cpu) for (const u of users){
-    const rec = att.dmg.get(u.user) || { nickname:u.nickname, dmg:0 };
-    rec.dmg += dmg / hits; rec.nickname = u.nickname; att.dmg.set(u.user, rec);
-  }
+  if (!opts.cpu) for (const u of users) creditDamage(att, u.user, u.nickname, dmg / hits);
   if (!busy && !(opts.cpu && Date.now() - lastTipAt < 2500)){
     const names = [...new Set(users.map(u => short(u.nickname)))];
-    say(`${esc(names.slice(0, 2).join(', '))}${names.length > 2 ? ` +${names.length - 2}` : ''}: ${teamSpan(k, am.name)} used <b>${T.moves[0].toUpperCase()}</b>!${hits > 1 ? ` <span class="gold">×${hits}</span>` : ''}`);
+    const who = esc(names.slice(0, 2).join(', ')) + (names.length > 2 ? ` +${names.length - 2}` : '');
+    const line = t('used', { who, team:teamSpan(k, am.name), move:T.moves[0].toUpperCase(), xs:hits > 1 ? ` <span class="gold">×${hits}</span>` : '' });
+    say(crit ? line + '<br>' + t('volleyCrit') : line, opts.cpu ? 'cpu' : 'battle');
   }
+  if (!opts.cpu){ comboHit(k, hits); checkOneMore(k); }
   const from = center(att.el.mon), to = center(def.el.mon);
   retrigger(att.el.mon, k === 'R' ? 'lungeR' : 'lungeB');
   projectile(from, to, T.fx, hits >= 10 ? 1 : 0);
@@ -1386,19 +1855,19 @@ function cpuMode(){
   if (r === b) return 'off';  // both teams active (or nobody on a team yet)
   return r ? 'B' : 'R';       // the team the CPU plays
 }
-function cpuSay(html){ if (!busy) say(`<b>🤖 CPU</b> · ${html}`); }
+function cpuSay(html){ if (!busy && Date.now() - lastTipAt >= 2500) say(`<b>🤖 CPU</b> · ${html}`, 'cpu'); }
 function cpuShield(k){
-  const t = teams[k];
-  t.shield = Math.min(t.mon.maxHp * SHIELD_CAP, t.shield + t.mon.maxHp * .02);
-  popup(center(t.el.mon), '🛡 +' + fmt(t.mon.maxHp * .02), 'shield'); renderHp(t);
-  cpuSay(`${teamSpan(k, t.mon.name)} raised a shield!`);
+  const tm = teams[k];
+  tm.shield = Math.min(tm.mon.maxHp * SHIELD_CAP, tm.shield + tm.mon.maxHp * .02);
+  popup(center(tm.el.mon), '🛡 +' + fmt(tm.mon.maxHp * .02), 'shield'); renderHp(tm);
+  cpuSay(t('cpuShield', { team:teamSpan(k, teams[k].mon.name) }));
 }
 function cpuHeal(k){
-  const t = teams[k], m = t.mon, before = m.hp;
+  const tm = teams[k], m = tm.mon, before = m.hp;
   m.hp = Math.min(m.maxHp, m.hp + m.maxHp * .02);
-  if (m.hp > before){ const pos = center(t.el.mon); burstAt(pos, '#59ff8c'); popup(pos, '+' + fmt(m.hp - before) + ' HP', 'heal'); }
-  renderHp(t);
-  cpuSay(`${teamSpan(k, m.name)} caught its breath!`);
+  if (m.hp > before){ const pos = center(tm.el.mon); burstAt(pos, '#59ff8c'); popup(pos, '+' + fmt(m.hp - before) + ' HP', 'heal'); }
+  renderHp(tm);
+  cpuSay(t('cpuHeal', { team:teamSpan(k, m.name) }));
 }
 // One CPU step if it is due (force: act now). Returns the current mode.
 function cpuTick(force){
@@ -1428,8 +1897,8 @@ setInterval(() => {
     clock.left = Math.max(0, clock.left - dt);
     if (clock.left <= 0){
       clock.overtime = true;
-      toast('⏱ OVERTIME! All damage ×2');
-      if (!busy) say(`<span class="gold">⏱ OVERTIME!</span> All damage <b>×2</b> until a knockout!`);
+      toast(t('otToast'));
+      if (!busy) say(t('otMsg'));
     }
   }
   renderClock();
@@ -1446,6 +1915,14 @@ window.monsterBattle = { handleEvent, cpuTick: () => cpuTick(true), // for an El
     prune: now => pruneMaps(now),
     fromTikFinity: m => fromTikFinity(m),
     sizes: () => ({ players:players.size, lastCmd:lastCmd.size, lastShare:lastShare.size, lastReq:music.lastReq.size, lastSeen:lastSeen.size, shieldLast:shieldLast.size }),
+    lang: () => settings.lang,
+    i18nMissing: () => i18nMissing(),
+    session: () => [...session.entries()].map(([user, r]) => ({ user, ...r })),
+    memory: () => JSON.parse(JSON.stringify(memory)),
+    combo: () => ({ R:combo.R.n, B:combo.B.n }),
+    comeback: () => ({ R:comebackOn('R'), B:comebackOn('B') }),
+    showLeaderboard: on => { if (on) renderLeaderboard(); showPane(!!on); },
+    saveMemory: () => { memDirty = true; saveMemory(); },
   } };
 
 /* ================= song requests (YouTube) ================= */
@@ -1485,19 +1962,19 @@ function requestSong(user, nickname, q){
   q = q.replace(/\s+/g, ' ').trim().slice(0, 80); if (!q) return;
   const now = Date.now();
   if (now - (music.lastReq.get(user) || 0) < 30000) return;                  // one request per viewer per 30s
-  if (music.queue.filter(x => x.user === user).length >= 2) return toast(`🎵 ${short(nickname)}: you already have 2 songs waiting`);
-  if (music.queue.length >= 15) return toast('🎵 Song queue is full');
+  if (music.queue.filter(x => x.user === user).length >= 2) return toast(t('sTwo', { name:short(nickname) }));
+  if (music.queue.length >= 15) return toast(t('sFull'));
   music.lastReq.set(user, now);
   searchSong(q).then(results => {
     // The search takes a moment: check again that requests are still on and the limits still allow it.
     if (!settings.songReq) return;
-    if (!results.length) return toast(`🎵 Not found: ${q.slice(0, 30)}`);
-    if (music.queue.filter(x => x.user === user).length >= 2) return toast(`🎵 ${short(nickname)}: you already have 2 songs waiting`);
-    if (music.queue.length >= 15) return toast('🎵 Song queue is full');
+    if (!results.length) return toast(t('sNotFound', { q:q.slice(0, 30) }));
+    if (music.queue.filter(x => x.user === user).length >= 2) return toast(t('sTwo', { name:short(nickname) }));
+    if (music.queue.length >= 15) return toast(t('sFull'));
     music.queue.push({ user, nickname, q, cands:results, idx:0 });
-    toast(`🎵 ${short(nickname)} added: ${results[0].title.slice(0, 34)}`);
+    toast(t('sAdded', { name:short(nickname), title:results[0].title.slice(0, 34) }));
     if (!music.current) playNext(); else renderMusic();
-  }).catch(() => toast('🎵 Song requests need the desktop app or bridge'));
+  }).catch(() => toast(t('sNeedApp')));
 }
 function ensurePlayer(cb){
   if (music.ready) return cb();
@@ -1520,7 +1997,7 @@ function loadYouTube(){
     if (music.apiScript){ music.apiScript.remove(); music.apiScript = null; }
     music.loading = false;
     music.apiFails = (music.apiFails || 0) + 1;
-    if (music.apiFails === 1) toast('🎵 Could not load the YouTube player, retrying…');
+    if (music.apiFails === 1) toast(t('sRetry'));
     clearTimeout(music.apiRetry);
     music.apiRetry = setTimeout(() => { if (music.waiters.length && music.current) loadYouTube(); }, Math.min(60000, 2000 * 2 ** (music.apiFails - 1)));
   };
@@ -1565,8 +2042,7 @@ function playCurrent(){
   music.startTimer = setTimeout(() => tryNextCandidate('timeout'), 15000);  // never got going: try another result
   renderMusic();
 }
-const YT_REASONS = { 101:'blocked outside YouTube', 150:'blocked outside YouTube', 100:'video removed', 2:'bad video id', 5:'player error',
-                     152:'YouTube player setup error', 153:'YouTube player setup error', timeout:"didn't start", buffering:'stuck loading' };
+const YT_REASONS = { 101:'yt101', 150:'yt101', 100:'yt100', 2:'yt2', 5:'yt5', 152:'yt152', 153:'yt152', timeout:'ytTimeout', buffering:'ytBuffering' };
 function tryNextCandidate(code){
   const c = music.current; if (!c) return;
   clearTimeout(music.startTimer);
@@ -1577,7 +2053,7 @@ function tryNextCandidate(code){
   // Say why, using the most common reason across all tried videos.
   const counts = {}; for (const e of c.errors) counts[e] = (counts[e] || 0) + 1;
   const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
-  toast(`🎵 Can't play: ${c.q.slice(0, 24)} (${YT_REASONS[top] || 'error ' + top})`);
+  toast(t('sCant', { q:c.q.slice(0, 24), why:YT_REASONS[top] ? t(YT_REASONS[top]) : t('ytOther', { code:top }) }));
   playNext();
 }
 // Move on once per song, whether YouTube's "ended" event arrives or the watchdog notices first.
@@ -1598,10 +2074,10 @@ function renderMusic(){
   const c = music.current, v = c && c.cands[c.idx];
   $('#music').hidden = !settings.songReq || (!c && !music.queue.length);
   $('#mArt').innerHTML = v ? `<img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" onerror="this.outerHTML='🎵'"><div id="mEq"><i></i><i></i><i></i><i></i></div>` : '🎵';
-  $('#mNow').innerHTML = v ? esc(v.title) : 'Comment <b>!req</b> + song title';
-  $('#mBy').textContent = c ? `🎵 requested by ${short(c.nickname)}` : '🎵 up next';
+  $('#mNow').innerHTML = v ? esc(v.title) : t('mPrompt');
+  $('#mBy').textContent = c ? t('mNow', { name:short(c.nickname) }) : t('mUpNext');
   if (!c) $('#mBar div').style.width = '0';
-  $('#mNext').textContent = music.queue.length ? `· ${music.queue.length} more queued` : '';
+  $('#mNext').textContent = music.queue.length ? t('mMore', { n:music.queue.length }) : '';
   $('#mNext').hidden = !music.queue.length;
 }
 // Progress bar, plus a watchdog: the hidden player doesn't always report "ended" or
@@ -1625,30 +2101,36 @@ setInterval(() => {
 }, 500);
 
 /* ================= AFK mode ================= */
-let lastActive = Date.now(), afkIdx = 0, afkOn = false;
+let lastActive = Date.now(), afkIdx = 0, afkOn = false, goalIdx = 0;
 // Every second idle line is the "how to join" call-to-action, for viewers who just arrived.
-const joinLine = () => `New here? Comment <span class="k kr">1</span> to join ${teamSpan('R', teams.R.label)} or <span class="k kb">2</span> to join ${teamSpan('B', teams.B.label)}!`;
-const AFK_LINES = [
-  joinLine(),
-  `Comment <b>A</b> to attack, <b>D</b> to defend, <b>H</b> to heal!`,
-  `Every ${settings.powerGoal} team commands charge a <span class="gold">⚡ POWER move</span>!`,
-  `Tap the screen ❤ — every ${settings.likesPerAttack} likes is a free attack!`,
-  `Share the live 🔁 to heal your player!`,
-  `Critical hits deal <b>×2</b> damage!`,
-  `Top damage dealer becomes the round's 👑 MVP!`,
-  `Request a song: comment <b>!req</b> + song title 🎵`,
+// The others alternate between a concrete team goal ("Tim RONALDO butuh 12 hit lagi!") and a tip.
+const K1 = '<span class="k kr">1</span>', K2 = '<span class="k kb">2</span>';
+const joinLine = () => t('joinLine', { k1:K1, k2:K2, r:teamSpan('R', teams.R.label), b:teamSpan('B', teams.B.label) });
+const tipLines = () => [
+  t('tipCmds'), t('tipPower', { n:settings.powerGoal }), t('tipLikes', { n:settings.likesPerAttack }), t('tipShare'),
+  t('tipCrit'), t('tipMvp'), t('tipComeback'), t('tipSong'),
 ];
+// Hits a team still needs for a KO with comment attacks, or "X is behind — comeback!"
+function goalLine(){
+  const R = teams.R.mon, B = teams.B.mon;
+  if (!R || !B || R.hp <= 0 || B.hp <= 0 || koPending) return null;
+  const g = goalIdx++, pr = R.hp / R.maxHp, pb = B.hp / B.maxHp;
+  if (Math.abs(pr - pb) > .15 && g % 2 === 0){ const k = pr < pb ? 'R' : 'B'; return t('goalBehind', { team:teamSpan(k, teams[k].label) }); }
+  const k = (g >> 1) % 2 ? 'B' : 'R', def = teams[other(k)];
+  const n = Math.max(1, Math.ceil((def.mon.hp + def.shield) / (def.mon.maxHp * commentPct * dmgMult() * comebackMult(k))));
+  return t('goalHits', { team:teamSpan(k, teams[k].label), n });
+}
+let tipIdx = 0;
 function markActive(){ lastActive = Date.now(); afkOn = false; }
 setInterval(() => {
-  if (busy || queue.length) return;
+  if (busy || queue.length || Date.now() - lastGreetAt < 3500) return;
   if (Date.now() - lastActive > 12000){
     if (!afkOn){ afkOn = true; afkIdx = 0; }
-    AFK_LINES[0] = joinLine();
-    AFK_LINES[2] = `Every ${settings.powerGoal} team commands charge a <span class="gold">⚡ POWER move</span>!`;
-    AFK_LINES[3] = `Tap the screen ❤ — every ${settings.likesPerAttack} likes is a free attack!`;
-    // even steps: join call-to-action; odd steps: the other tips in turn
+    // even steps: join call-to-action; odd steps: a team goal and a tip in turn
     const i = afkIdx++;
-    say(i % 2 === 0 ? AFK_LINES[0] : AFK_LINES[1 + ((i - 1) / 2) % (AFK_LINES.length - 1)]);
+    let line = i % 2 === 0 ? joinLine() : (i >> 1) % 2 === 0 ? goalLine() : null;
+    if (!line){ const tips = tipLines(); line = tips[tipIdx++ % tips.length]; }
+    say(line, 'idle');
     lastTipAt = Date.now();
   }
 }, 4500);
@@ -1690,6 +2172,8 @@ function fromTikFinity(msg){
   if (ev === 'like') return { type:'like', ...base, count:Number(d.likeCount ?? d.count ?? 1) || 1 };
   if (ev === 'share') return { type:'share', ...base };
   if (ev === 'follow') return { type:'follow', ...base };
+  if (ev === 'member') return { type:'member', ...base };
+  if (ev === 'roomuser' && (d.viewerCount ?? d.total) != null) return { type:'viewers', count:Number(d.viewerCount ?? d.total) || 0 };
   if (ev === 'social'){
     const t = String(d.displayType || d.label || '').toLowerCase();
     if (t.includes('share')) return { type:'share', ...base };
@@ -1834,8 +2318,11 @@ roundIn.onchange = () => { const v = Math.round(+roundIn.value || 0); settings.r
 cpuIn.onchange = () => { settings.cpu = cpuIn.checked; saveSettings(); };
 lkIn.onchange = () => { settings.likesPerAttack = Math.max(10, +lkIn.value || 100); saveSettings(); renderTeamMeta(teams.R); renderTeamMeta(teams.B); };
 sndIn.onchange = () => { settings.sound = sndIn.checked; saveSettings(); };
-$('#resetBtn').onclick = () => { teams.R.score = teams.B.score = 0; round = 0; nextRound(); say('Scores reset. A fresh battle begins!'); };
-$('#skipBtn').onclick = () => { nextRound(); say(`Skipped to round ${round}.`); };
+$('#resetBtn').onclick = () => { teams.R.score = teams.B.score = 0; round = 0; nextRound(); say(t('reset')); };
+$('#skipBtn').onclick = () => { nextRound(); say(t('skipped', { n:round })); };
+const langIn = $('#setLang');
+langIn.value = settings.lang;
+langIn.onchange = () => { settings.lang = langIn.value === 'en' ? 'en' : 'id'; saveSettings(); applyLang(); };
 
 /* ================= desktop app hooks ================= */
 if (window.desktop){
@@ -1859,11 +2346,19 @@ if (window.desktop){
   if (!userIn.value && source !== 'tikfinity') $('#sim').classList.add('open');
 }
 
+// On-screen language: fixed texts (data-i18n) and everything rendered from state.
+function applyLang(){
+  document.documentElement.lang = settings.lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  applyNames(); renderGiftGuide(); renderMusic(); renderTeamMeta(teams.R); renderTeamMeta(teams.B);
+  renderBoards(); renderClock(); renderLeaderboard(); statusState.R = statusState.B = ''; renderStatus();
+}
+
 /* ================= boot ================= */
 setDifficulty(); resetClock();
-newMonster(teams.R); newMonster(teams.B); applyNames(); renderGiftGuide(); renderMusic();
-renderTeamMeta(teams.R); renderTeamMeta(teams.B); renderBoards(); renderScore();
-say(`Kick-off! ${teamSpan('R', teams.R.mon.name)} vs ${teamSpan('B', teams.B.mon.name)}!`);
+newMonster(teams.R); newMonster(teams.B); applyLang();
+renderScore();
+say(t('kickoff', { r:teamSpan('R', teams.R.mon.name), b:teamSpan('B', teams.B.mon.name) }), 'idle');
 lastActive = Date.now() - 8000; // start AFK prompts soon
 })();
 </script>
