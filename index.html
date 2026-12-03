@@ -1514,8 +1514,11 @@ function sessionRec(user, nickname){
 // seen; the 500 most recently seen are kept. Used to greet regulars when they come back.
 const MEM_MAX = 500, sessionStart = Date.now();
 const memory = (() => { const m = store.get('viewers', {}); return m && typeof m === 'object' && !Array.isArray(m) ? m : {}; })();
-// Regulars: seen in an earlier stream and did something worth remembering.
-const regulars = new Set(Object.keys(memory).filter(u => { const r = memory[u]; return r && r.seen < sessionStart && (r.mvp > 0 || r.dmg >= 1); }));
+// Regulars: seen in an earlier stream and did something worth remembering. "Earlier stream"
+// means last seen more than 30 minutes ago: reloading the page mid-stream starts a new session,
+// but must not welcome everyone who was just playing as "back".
+const REGULAR_GAP_MS = 30 * 60000;
+const regulars = new Set(Object.keys(memory).filter(u => { const r = memory[u]; return r && r.seen < sessionStart - REGULAR_GAP_MS && (r.mvp > 0 || r.dmg >= 1); }));
 let memDirty = false;
 function memRec(user, nickname){
   if (!user || user === CPU_USER.user || user === 'anon') return null;
