@@ -1676,7 +1676,8 @@ function handleEvent(e){
       if (/^(1|red|merah|#1|ronaldo|cr7)$/.test(t)) { joinTeam(user, nickname, 'R'); markActive(); logComment(user, nickname, raw, 'joined ' + teams.R.label); }
       else if (/^(2|blue|biru|#2|messi|lm10)$/.test(t)) { joinTeam(user, nickname, 'B'); markActive(); logComment(user, nickname, raw, 'joined ' + teams.B.label); }
       else {
-        const cmd = /^(a|atk|attack|serang)$/.test(t) ? 'a' : /^(d|def|defend|tahan)$/.test(t) ? 'd' : /^(h|heal|sembuh)$/.test(t) ? 'h' : null;
+        // the controls strip says "A tendang · D tahan · H pulih": those words work too
+        const cmd = /^(a|atk|attack|serang|tendang|tendangan|kick)$/.test(t) ? 'a' : /^(d|def|defend|tahan|perisai)$/.test(t) ? 'd' : /^(h|heal|sembuh|pulih|pulihkan)$/.test(t) ? 'h' : null;
         logComment(user, nickname, raw, cmd ? chatCommand(user, nickname, cmd) : 'no command');
       }
       break;

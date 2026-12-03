@@ -28,7 +28,7 @@ These links always point to the newest version. All versions are on the [Release
 4. Tekan **S** lagi untuk menutup panel. Di LIVE Studio, tambahkan **Window Capture** dan pilih jendela **Monster Battle Live**.
 5. Pastikan **audio komputer** ikut masuk ke live supaya lagu dari `!req` terdengar oleh penonton.
 
-**Perintah untuk penonton:** `1` atau `2` untuk gabung tim · `A` tendang · `D` tahan (perisai) · `H` pulihkan HP · `!req judul lagu` untuk request lagu.
+**Perintah untuk penonton:** `1` atau `2` untuk gabung tim · `A` atau `tendang` · `D` atau `tahan` (perisai) · `H` atau `pulih` (pulihkan HP) · `!req judul lagu` untuk request lagu.
 
 **Semua tulisan di layar sudah berbahasa Indonesia** ("Ketik 1 = gabung RONALDO", "RONDE 2 · 1:12", "RONALDO MENANG!"). Mau bahasa Inggris? Buka ⚙ (tombol **S**) → **Language / Bahasa** → English. Penonton yang masuk disapa otomatis ("👋 Halo Rizky! Ketik 1 atau 2 untuk ikut main"), yang follow dapat pita "❤️ TERIMA KASIH SUDAH FOLLOW", dan penonton setia disambut lagi di live berikutnya ("🔥 Rizky (MVP ×4) kembali!").
 
@@ -40,9 +40,9 @@ These links always point to the newest version. All versions are on the [Release
 |---|---|
 | `1` · `ronaldo` · `cr7` · `red` · `merah` | Join team **RONALDO** |
 | `2` · `messi` · `lm10` · `blue` · `biru` | Join team **MESSI** |
-| `A` · `attack` · `serang` | Kick the ball at the other player (see *Balance* below: a KO takes about 15 hits with 1–2 players) |
-| `D` · `defend` · `tahan` | Add a shield 🛡 to your player (0.8% of max HP; halved for each repeat by the same viewer within 10 s; at most 25%) |
-| `H` · `heal` · `sembuh` | Restore 0.8% of your player's max HP |
+| `A` · `attack` · `serang` · `tendang` · `tendangan` · `kick` | Kick the ball at the other player (see *Balance* below: a KO takes about 15 hits with 1–2 players) |
+| `D` · `defend` · `tahan` · `perisai` | Add a shield 🛡 to your player (0.8% of max HP; halved for each repeat by the same viewer within 10 s; at most 25%) |
+| `H` · `heal` · `sembuh` · `pulih` · `pulihkan` | Restore 0.8% of your player's max HP |
 | `!req <song title>` | Request a song (also `!lagu`, `!song`, `!request`) |
 
 - Viewers who attack, like or gift without joining are placed on the smaller team. Commenting `1` or `2` again switches teams.
