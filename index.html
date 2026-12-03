@@ -41,6 +41,7 @@ body.transparent{background:transparent}
 #conn i{width:8px;height:8px;border-radius:50%;background:#888;display:inline-block}
 #conn.live i{background:#ff2d55;box-shadow:0 0 8px #ff2d55;animation:pulse 1.2s infinite}
 #conn.sim i{background:#ffcf3a}
+#conn.off{visibility:hidden}
 @keyframes pulse{50%{opacity:.35}}
 /* scoreboard: y 118-158 */
 #scoreboard{position:absolute;left:50%;top:118px;transform:translateX(-50%);display:flex;height:40px;max-width:528px;filter:drop-shadow(0 5px 10px #000a)}
@@ -2193,7 +2194,12 @@ function fromTikFinity(msg){
 /* ================= WebSocket bridge ================= */
 let ws = null, wsWanted = false, wsTimer = null;
 const conn = $('#conn');
-function setConn(cls, text){ conn.className = cls; $('#connText').textContent = text; }
+// The desktop app's window is what goes out on the LIVE: while it is not connected, the stage
+// shows nothing in the status line (no "SIMULATOR"); the hint is in the ⚙ panel and the title bar.
+function setConn(cls, text){
+  if (window.desktop && text === 'SIMULATOR'){ cls = 'off'; text = ''; }
+  conn.className = cls; $('#connText').textContent = text;
+}
 function connectWs(url){
   wsWanted = true; clearTimeout(wsTimer);
   try{ if (ws) ws.close(); }catch(e){}
@@ -2239,9 +2245,11 @@ $('#tfBtn').onclick = () => {
   } else {
     tfStatus('TikFinity is off. The game uses its own TikTok connection again.');
     connectWs(wsUrl);
+    if (deskShow) window.desktop.status().then(deskShow, () => {});
   }
 };
 renderSource();
+let deskShow = null; // the desktop app's status display (panel line + window title)
 if (location.protocol !== 'https:' || wsUrl.startsWith('wss:')) connectWs(source === 'tikfinity' ? TIKFINITY_URL : wsUrl); // auto-connect; quietly retries
 
 /* ================= simulator ================= */
@@ -2340,8 +2348,16 @@ if (window.desktop){
   const LABEL = { idle:'Not connected.', connecting:'Connecting to TikTok…', live:'🔴 Connected! Viewers now control the battle.',
                   offline:'Could not connect. Retrying automatically…', ended:'Your LIVE has ended.',
                   notlive:'⏳ @{user} is not live yet. Start your LIVE on TikTok; the game checks again every 10 seconds and connects by itself.' };
-  const show = s => { st.textContent = (LABEL[s.status] || s.status).replace('{user}', s.username || 'your account') + ((s.status === 'offline' || s.status === 'connecting' || s.status === 'notlive') && s.detail ? ' (' + s.detail.slice(0, 120) + ')' : ''); };
-  window.desktop.onStatus(show);
+  // Window title: the hint while not connected (the captured stage stays clean).
+  const TITLE = { idle:'not connected — press S, type your TikTok username, Go live', connecting:'connecting to TikTok…',
+                  offline:'not connected — retrying…', ended:'LIVE ended — waiting for the next one', notlive:'waiting for @{user} to go live…' };
+  const show = s => {
+    if (!s) return;
+    st.textContent = (LABEL[s.status] || s.status).replace('{user}', s.username || 'your account') + ((s.status === 'offline' || s.status === 'connecting' || s.status === 'notlive') && s.detail ? ' (' + s.detail.slice(0, 120) + ')' : '');
+    const hint = source === 'tikfinity' ? '' : TITLE[s.status];
+    document.title = 'Monster Battle Live' + (hint ? ' · ' + hint.replace('{user}', s.username || 'your account') : '');
+  };
+  window.desktop.onStatus(show); deskShow = show;
   window.desktop.onTogglePanel(() => { $('#sim').classList.toggle('open'); renderCommentLog(); });
   window.desktop.onShowHelp(() => { $('#sim').classList.add('open'); st.textContent = 'Start your LIVE in TikTok LIVE Studio, type your username here, press Go live, then add this window as a Window Capture source.'; });
   $('#deskGo').onclick = () => {
@@ -2351,7 +2367,12 @@ if (window.desktop){
     window.desktop.connect(u).then(show);
   };
   $('#deskStop').onclick = () => window.desktop.disconnect().then(show);
-  if (!userIn.value && source !== 'tikfinity') $('#sim').classList.add('open');
+  // Boot: reconnect to the saved account by itself (relaunching the app must not leave the
+  // game on the simulator); with no saved username, open the panel so the streamer can type it.
+  if (source !== 'tikfinity'){
+    if (userIn.value) window.desktop.connect(userIn.value).then(show, () => {});
+    else { $('#sim').classList.add('open'); show({ status:'idle' }); }
+  }
 }
 
 // On-screen language: fixed texts (data-i18n) and everything rendered from state.

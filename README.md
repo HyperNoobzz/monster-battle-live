@@ -106,6 +106,7 @@ The game searches YouTube for the title and plays **the audio only**. The **Now 
 ### Built-in TikTok connection
 Type your TikTok username in ⚙ and press **Go live**. The game connects to the LIVE of that account, whichever device the LIVE runs on. Viewers only see the game if the game window is what you broadcast (for example a Window Capture in TikTok LIVE Studio).
 
+- The app remembers the username: next time it starts, it connects to that account by itself. Until it is connected, the hint is in the ⚙ panel and the window's title bar; the captured stage shows no "simulator" text.
 - `WAITING FOR LIVE`: the account isn't live yet. The game checks every 10 seconds and connects by itself.
 - Each attempt is limited to 25 seconds; the status line shows the attempt number and any error. An attempt that answers after that, or after **Stop**, is closed and ignored.
 - `LIVE ENDED` stays on screen after a LIVE ends while the game keeps checking for the next one.
