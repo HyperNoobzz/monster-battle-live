@@ -1256,6 +1256,7 @@ window.monsterBattle = { handleEvent, cpuTick: () => cpuTick(true), // for an El
     setHp: (k, hp) => { teams[k].mon.hp = hp; renderHp(teams[k]); },
     setLastReal: t => { lastReal = t; },
     prune: now => pruneMaps(now),
+    fromTikFinity: m => fromTikFinity(m),
     sizes: () => ({ players:players.size, lastCmd:lastCmd.size, lastShare:lastShare.size, lastReq:music.lastReq.size, lastSeen:lastSeen.size, shieldLast:shieldLast.size }),
   } };
 
@@ -1300,7 +1301,11 @@ function requestSong(user, nickname, q){
   if (music.queue.length >= 15) return toast('🎵 Song queue is full');
   music.lastReq.set(user, now);
   searchSong(q).then(results => {
+    // The search takes a moment: check again that requests are still on and the limits still allow it.
+    if (!settings.songReq) return;
     if (!results.length) return toast(`🎵 Not found: ${q.slice(0, 30)}`);
+    if (music.queue.filter(x => x.user === user).length >= 2) return toast(`🎵 ${short(nickname)}: you already have 2 songs waiting`);
+    if (music.queue.length >= 15) return toast('🎵 Song queue is full');
     music.queue.push({ user, nickname, q, cands:results, idx:0 });
     toast(`🎵 ${short(nickname)} added: ${results[0].title.slice(0, 34)}`);
     if (!music.current) playNext(); else renderMusic();
@@ -1308,32 +1313,63 @@ function requestSong(user, nickname, q){
 }
 function ensurePlayer(cb){
   if (music.ready) return cb();
-  music.waiters.push(cb);
-  if (music.loading) return;
+  if (!music.waiters.includes(cb)) music.waiters.push(cb);
+  loadYouTube();
+}
+// Load YouTube's player API. If it fails (offline, blocked, never gets ready), try again
+// with a growing pause (2s, 4s, 8s ... 60s); songs wait in the queue meanwhile.
+function loadYouTube(){
+  if (music.loading || music.ready) return;
   music.loading = true;
+  const attempt = music.apiAttempt = (music.apiAttempt || 0) + 1;
+  const failed = why => {
+    if (attempt !== music.apiAttempt || music.ready) return;
+    clearTimeout(music.apiTimer);
+    console.warn('[songs] YouTube player did not load:', why);
+    try{ music.player && music.player.destroy && music.player.destroy(); }catch(e){}
+    music.player = null;
+    if (!document.getElementById('ytPlayer')){ const d = document.createElement('div'); d.id = 'ytPlayer'; $('#ytWrap').appendChild(d); }
+    if (music.apiScript){ music.apiScript.remove(); music.apiScript = null; }
+    music.loading = false;
+    music.apiFails = (music.apiFails || 0) + 1;
+    if (music.apiFails === 1) toast('🎵 Could not load the YouTube player, retrying…');
+    clearTimeout(music.apiRetry);
+    music.apiRetry = setTimeout(() => { if (music.waiters.length && music.current) loadYouTube(); }, Math.min(60000, 2000 * 2 ** (music.apiFails - 1)));
+  };
+  music.apiTimer = setTimeout(() => failed('not ready after 20s'), 20000);
   window.onYouTubeIframeAPIReady = () => {
+    if (music.player || !music.loading) return;
     music.player = new YT.Player('ytPlayer', {
       width:'200', height:'200',
       playerVars: Object.assign({ autoplay:1, controls:0, rel:0, playsinline:1, iv_load_policy:3 }, /^https?:/.test(location.protocol) ? { origin:location.origin } : {}),
       events: {
-        onReady: () => { music.ready = true; music.player.setVolume(settings.songVolume); music.waiters.splice(0).forEach(f => f()); },
+        onReady: () => { clearTimeout(music.apiTimer); music.ready = true; music.loading = false; music.apiFails = 0; music.player.setVolume(settings.songVolume); music.waiters.splice(0).forEach(f => f()); },
         onStateChange: e => {
           if (e.data === 1) clearTimeout(music.startTimer);                 // playing
-          if (e.data === 0) songEnded();                                    // ended
+          if (e.data === 0 && playerOnCurrent(0)) songEnded();              // ended (not a late "ended" of the previous song)
         },
         onError: e => tryNextCandidate(e && e.data)                         // 101/150 = owner blocks playing outside YouTube
       }
     });
   };
-  const sc = document.createElement('script');
+  if (window.YT && window.YT.Player) return window.onYouTubeIframeAPIReady();
+  const sc = music.apiScript = document.createElement('script');
   sc.src = 'https://www.youtube.com/iframe_api';
-  sc.onerror = () => { music.loading = false; toast('🎵 Could not load the YouTube player'); };
+  sc.onerror = () => failed('script failed to load');
   document.head.appendChild(sc);
+}
+// Right after loadVideoById the player can still report the previous video's time, length
+// and "ended" state: only trust it once it reports the new video (or after a short grace).
+function playerOnCurrent(grace = 1500){
+  const c = music.current, v = c && c.cands[c.idx], p = music.player;
+  if (!v || !p) return false;
+  try{ const vd = p.getVideoData && p.getVideoData(); if (vd && vd.video_id) return vd.video_id === v.id; }catch(e){}
+  return Date.now() - (music.loadedAt || 0) >= grace;
 }
 function playCurrent(){
   const c = music.current; if (!c) return;
   const v = c.cands[c.idx];
-  music.userPaused = false; music.stuck = 0;
+  music.userPaused = false; music.stuck = 0; music.bufSince = 0; music.loadedAt = Date.now();
   music.player.loadVideoById(v.id);
   // YouTube sometimes loads the next song without starting it: press play ourselves.
   setTimeout(() => { try{ if (music.current === c && music.player.getPlayerState() !== 1 && !music.userPaused) music.player.playVideo(); }catch(e){} }, 1500);
@@ -1342,7 +1378,7 @@ function playCurrent(){
   renderMusic();
 }
 const YT_REASONS = { 101:'blocked outside YouTube', 150:'blocked outside YouTube', 100:'video removed', 2:'bad video id', 5:'player error',
-                     152:'YouTube player setup error', 153:'YouTube player setup error', timeout:"didn't start" };
+                     152:'YouTube player setup error', 153:'YouTube player setup error', timeout:"didn't start", buffering:'stuck loading' };
 function tryNextCandidate(code){
   const c = music.current; if (!c) return;
   clearTimeout(music.startTimer);
@@ -1385,9 +1421,13 @@ function renderMusic(){
 // keep playing, so check twice a second and move the queue along ourselves.
 setInterval(() => {
   const p = music.player;
-  if (!p || !music.current || !p.getDuration) return;
+  if (!p || !music.ready || !music.current || !p.getDuration || !playerOnCurrent()) return;
   try{
     const d = p.getDuration(), t = p.getCurrentTime(), st = p.getPlayerState();
+    if (st === 3 && !music.userPaused){                                                    // buffering: give up after 20s
+      if (!music.bufSince) music.bufSince = Date.now();
+      else if (Date.now() - music.bufSince > 20000){ music.bufSince = 0; return tryNextCandidate('buffering'); }
+    } else music.bufSince = 0;
     if (d > 0) $('#mBar div').style.width = Math.min(100, t / d * 100) + '%';
     $('#music').classList.toggle('paused', st !== 1);
     if (st === 0 || (d > 0 && t >= d - 0.6 && st !== 1 && st !== 3)) return songEnded();   // finished
