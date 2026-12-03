@@ -46,6 +46,7 @@ class Checker {
     this.latency = { clean: [], all: [] };
     this.probeStats = { sent: 0, ok: 0, failed: 0, skipped: 0 };
     this.toasts = [];
+    this.thanks = [];                   // pills / ribbons in #thanks (gifts of 30+ coins)
     this.songs = { log: [], requests: new Map(), current: null, since: 0 };
     this.lastSnap = null;
   }
@@ -84,6 +85,7 @@ class Checker {
       else if (e.kind === 'score') this.onScore(e);
       else if (e.kind === 'banner') this.onBanner(e);
       else if (e.kind === 'toast') this.toasts.push({ t: e.t, text: e.text });
+      else if (e.kind === 'thanks') this.thanks.push({ t: e.t, text: e.text });
       else if (e.kind === 'song') this.onSong(e);
     }
   }
@@ -278,8 +280,13 @@ class Checker {
     for (const req of this.songs.requests.values()) {
       if (req.expect === 'play' && !req.playedAt) this.violate('song-never-played', `[r${req.token}] "${req.q}" (${req.kind}) by ${req.user} at ${new Date(req.t).toISOString().slice(11, 19)} never became "now playing"`);
     }
-    const thanks = this.toasts.filter(t => /Thanks/.test(t.text)).length;
-    if (thanks !== giftsSent) this.violate('gift-accounting', `bot sent ${giftsSent} gifts (streaks counted once), game thanked ${thanks}`);
+    const { toasts, pills, total } = this.thankCount();
+    if (total !== giftsSent) this.violate('gift-accounting', `bot sent ${giftsSent} gifts (streaks counted once), game thanked ${total} (${toasts} toasts under 30 coins, ${pills} pills/ribbons)`);
+  }
+  // Gift thank-yous seen so far: gold toasts (< 30 coins) plus pills / ribbons in #thanks.
+  thankCount() {
+    const toasts = this.toasts.filter(t => /Thanks/.test(t.text)).length, pills = this.thanks.filter(t => /Thank you/.test(t.text)).length;
+    return { toasts, pills, total: toasts + pills };
   }
   summary() {
     const pct = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(q * s.length))]; };

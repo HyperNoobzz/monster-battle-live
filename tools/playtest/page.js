@@ -17,6 +17,7 @@ const SEL = {
   mvp: '.mvp',
   msg: '#msg',
   toasts: '#toasts',
+  thanks: '#thanks',        // gift thank-yous of 30+ coins (pill / ribbon), one at a time
   fx: '#fx',
   banner: '#banner',
   speed: '#speed',
@@ -123,6 +124,9 @@ function installProbe(SEL) {
   }, { attributes: true, attributeFilter: ['class'] });
   const toasts = q(SEL.toasts);
   if (toasts) new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => push({ kind: 'toast', text: n.textContent })))).observe(toasts, { childList: true });
+  // Gifts of 30+ coins are thanked in their own channel (#thanks), not with a toast.
+  const thanks = q(SEL.thanks);
+  if (thanks) new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => push({ kind: 'thanks', text: n.textContent })))).observe(thanks, { childList: true });
   let lastSong = null;
   watch(q(SEL.songNow), () => { const s = text(SEL.songNow); if (s !== lastSong) { lastSong = s; push({ kind: 'song', now: s, by: text(SEL.songBy) }); } });
   return true;

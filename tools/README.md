@@ -76,7 +76,7 @@ local `playwright` if there is one, otherwise the global install (`npm root -g`)
 | `song-stuck`, `blocked-song-lingers` | A song stayed on "now playing" longer than its length + 6s (blocked: 4s) |
 | `song-should-not-play` | A too-soon or not-found request showed in "now playing" / "up next" |
 | `song-never-played` | An accepted request never played (checked after the drain) |
-| `gift-accounting` | Number of "Thanks" toasts ≠ gifts sent (streaks count once) |
+| `gift-accounting` | Gift thank-yous ("Thanks" toasts under 30 coins plus "Thank you" pills/ribbons in `#thanks`) ≠ gifts sent (streaks count once) |
 | `heap-growth`, `dom-growth` | JS heap grew > 30MB or DOM nodes > 3000 between start and end (after GC) |
 
 Limits are in `LIMITS` at the top of `tools/playtest/checks.js`.

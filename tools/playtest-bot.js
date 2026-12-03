@@ -354,7 +354,7 @@ async function main(opts) {
   const drainEnd = Date.now() + 60000;
   await sleep(3000);
   while (Date.now() < drainEnd) {
-    const thanks = checker.toasts.filter(t => /Thanks/.test(t.text)).length;
+    const thanks = checker.thankCount().total;
     if (thanks >= audience.sent.giftsFinal && !lastSnap.songBy && !(lastSnap.songNext || '').trim()) break;
     await sleep(500);
   }
