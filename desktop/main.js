@@ -3,15 +3,24 @@ const { app, BrowserWindow, Menu, ipcMain, shell } = require('electron');
 const path = require('path');
 const net = require('net');
 const { createBridge } = require('../bridge/bridge');
+const { createStore } = require('./store');
 
-let win = null, bridge = null, port = 0;
+let win = null, bridge = null, port = 0, store = null;
 
-function freePort(preferred) {
+// The page's origin (and so its localStorage) depends on the port: try the same few ports in
+// the same order every time, so a busy 8080 still gives a stable origin, and only then a random
+// one. The game's own data lives in the userData store below and survives any port change.
+const PORTS = [8080, 8081, 8082, 8090, 18080];
+function portFree(p) {
   return new Promise(resolve => {
     const s = net.createServer();
-    s.once('error', () => { const s2 = net.createServer(); s2.listen(0, '127.0.0.1', () => { const p = s2.address().port; s2.close(() => resolve(p)); }); });
-    s.listen(preferred, '127.0.0.1', () => s.close(() => resolve(preferred)));
+    s.once('error', () => resolve(false));
+    s.listen(p, '127.0.0.1', () => s.close(() => resolve(true)));
   });
+}
+async function freePort() {
+  for (const p of PORTS) if (await portFree(p)) return p;
+  return new Promise(resolve => { const s = net.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => resolve(p)); }); });
 }
 
 const SIZES = [['Small (540×960)', 540, 960], ['Medium (720×1280)', 720, 1280], ['Full HD (1080×1920)', 1080, 1920]];
@@ -43,7 +52,7 @@ function buildMenu() {
 }
 
 async function createWindow() {
-  port = await freePort(8080);
+  port = await freePort();
   bridge = createBridge({
     port,
     log: m => console.log(m),
@@ -63,9 +72,21 @@ async function createWindow() {
   buildMenu();
 }
 
+// Game data store: the preload reads everything once, synchronously, before the page's
+// scripts run (so saved settings apply at boot); later writes are sent one key at a time.
+ipcMain.on('store-load', e => { e.returnValue = store ? store.all() : {}; });
+ipcMain.on('store-set', (_e, key, json) => {
+  if (!store || typeof key !== 'string' || key.length > 100) return;
+  if (json == null) return store.remove(key);
+  try { store.set(key, JSON.parse(json)); } catch (e) {}
+});
 ipcMain.handle('tiktok-connect', (_e, username) => { bridge.connect(username); return bridge.getStatus(); });
 ipcMain.handle('tiktok-disconnect', () => { bridge.disconnect(); return bridge.getStatus(); });
 ipcMain.handle('tiktok-status', () => bridge.getStatus());
 
-app.whenReady().then(createWindow);
-app.on('window-all-closed', () => { if (bridge) bridge.close(); app.quit(); });
+app.whenReady().then(() => {
+  store = createStore(path.join(app.getPath('userData'), 'game-data.json'), { log: m => console.log(m) });
+  return createWindow();
+});
+app.on('window-all-closed', () => { if (store) store.flush(); if (bridge) bridge.close(); app.quit(); });
+app.on('before-quit', () => { if (store) store.flush(); });

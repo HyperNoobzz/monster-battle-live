@@ -10,7 +10,7 @@
     "dist:win": "electron-builder --win portable zip --x64",
     "dist:mac": "electron-builder --mac dir --arm64 --x64",
     "dist:linux": "electron-builder --linux AppImage",
-    "test": "node --test test/bridge.test.js",
+    "test": "node --test test/bridge.test.js test/store.test.js",
     "playtest": "node tools/playtest-bot.js"
   },
   "dependencies": {

@@ -67,7 +67,7 @@ Built for small LIVEs (0–10 viewers): a round should end in about 60–90 seco
 ### Keeping viewers around
 
 - **Greetings:** a viewer who enters the LIVE is greeted in the message bar ("👋 Halo Rizky! Ketik 1 atau 2 untuk ikut main"). At most one greeting every 4 s; people who arrive in between are greeted together ("👋 Halo Rizky, Ana +5!"). Greetings wait while battle lines are fresh, and after 6 s of waiting go to a small toast instead.
-- **Regulars:** the game remembers viewers on this computer (name, MVPs, total damage, last seen; the 500 most recent, in the browser's local storage, `mb_viewers`). A viewer who did damage in an earlier stream is welcomed back: "🔥 Rizky (MVP ×4) kembali!".
+- **Regulars:** the game remembers viewers on this computer (name, MVPs, total damage, last seen; the 500 most recent; desktop app: in `game-data.json` in the app's data folder, web version: the browser's local storage, `mb_viewers`). A viewer who did damage in an earlier stream is welcomed back: "🔥 Rizky (MVP ×4) kembali!".
 - **Follow:** a big pink ribbon "❤️ TERIMA KASIH SUDAH FOLLOW, Rizky!" with a jingle, plus the follow's free hit. Both only once per viewer per session: TikTok sometimes repeats follows, and TikFinity reports one follow twice (`social` and `follow`).
 - **🏆 TOP HARI INI:** the session's top 3 damage dealers (with 👑 MVP counts) take turns with the *Cara lain* card every 10 s, in the same spot. The CPU is never listed.
 - **Hype:** *COMBO ×12!* next to a player when its team keeps hitting (hits within 3 s of each other; the number grows); *⚠ HP KRITIS!* on an HP box under 20% (with a heartbeat when it is hit); *🎯 tinggal 1 hit lagi untuk KO!* when one more comment hit would finish the round; *🔥 COMEBACK* and *⚡ POWER SIAP* (power bar at 90%) next to the player; critical hits are announced for comment volleys too.
@@ -119,6 +119,9 @@ If macOS says the app "is damaged" (copies downloaded before v1.1.4), run this o
 ```
 xattr -cr "/Applications/Monster Battle Live.app"
 ```
+
+### Where the app keeps its data
+Settings, the username, the viewer memory and the learned gift pictures are saved in `game-data.json` in the app's data folder (Windows: `%APPDATA%\Monster Battle Live`, Mac: `~/Library/Application Support/Monster Battle Live`), so nothing is lost when the app has to use another local port (it tries 8080, 8081, 8082, 8090 and 18080, then any free port). A damaged file is renamed to `game-data.json.corrupt-…` and the app starts with default settings.
 
 ### App window
 The **Window** menu has *Always on top*, *Full screen* (F11) and sizes up to 1080×1920. Open the ⚙ panel with the **S** key or **Game → Settings & Simulator**; press **S** again to close it. The app has no ⚙ button, so nothing of the panel is captured once it is closed.
