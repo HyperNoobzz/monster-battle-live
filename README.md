@@ -137,7 +137,7 @@ The 9:16 screen (540×960 points, captured at 1080×1920) is laid out around Tik
 | Top | y 0–110 | Logo and connection status only; TikTok shows the host name and viewer count here |
 | Scoreboard | y 118–158 | Team names, scores, round |
 | Battle message | y 162–216 | What just happened, at most two lines |
-| Pitch | y 222–552 | Both players with their HP boxes (team, level, fans, HP, ❤ likes and ⚡ power meters, top damage dealer). A team with no fans shows *Comment 1/2 to join* next to its player. Joins, shields and heals appear as small notes on the right; gifts of 30+ coins get a thank-you bar with the gift's picture at the bottom of the pitch (100+ coins: full-width gold ribbon). *⚡ HYPE* at the top shows when many actions are queued |
+| Pitch | y 222–552 | Both players with their HP boxes (team, level, fans, HP, ❤ likes and ⚡ power meters, top damage dealer). A team with no fans shows *Comment 1/2 to join* next to its player. Joins, shields and heals appear as small notes on the right; gifts of 30+ coins get a thank-you bar with the gift's picture at the bottom of the pitch (100+ coins: full-width gold ribbon), one at a time; when many wait, the oldest waiting bar becomes a small gold note so every gift is still thanked. *⚡ HYPE* at the top shows when many actions are queued |
 | Controls strip | y 556–588 | Comment **1** / **2** to join, **A** / **D** / **H** |
 | Right column | x 372–534, y 596–860 | *More ways* (power, likes, share, songs) and *Gifts* cards; TikTok leaves this area free |
 | Lower left | y 596–650 | Compact *Now playing* strip, only while a song plays or is queued; TikTok's comments appear over this area |

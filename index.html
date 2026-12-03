@@ -806,27 +806,38 @@ function joinToast(nickname, k, verb){
   const el = toast(`${short(nickname)} ${verb === 'switched' ? 'switched to' : verb === 'placed' ? 'was placed on' : 'joined'} ${label}!`, cls);
   joinBurst[k] = verb !== 'switched' && el ? { el, n:1 } : null;
 }
-// Gift thank-yous: small gifts get a gold-ringed toast; 30+ coins a pill at the top of the
-// pitch with the gift's picture; 100+ coins a full-width ribbon. Shown for 3.5s.
+// Gift thank-yous: small gifts get a gold-ringed toast; 30+ coins a pill at the bottom of the
+// pitch with the gift's picture; 100+ coins a full-width ribbon. One at a time, 3.5s each
+// (shorter while others wait). Every gift is thanked: when too many pills wait, the oldest
+// waiting pill (never a ribbon) becomes a gold toast at once instead of being dropped.
 const thanksQueue = [];
+const THANKS_WAIT_MAX = 4;
 let thanksShowing = false;
 function giftThanks(a){
   const total = a.coins * a.repeat, cls = a.team === 'R' ? 'r' : 'b';
-  if (total < 30) return toast(`⭐ Thanks ${short(a.nickname)}! ${fmt(total)} 🪙`, cls + ' gift');
+  const thankToast = () => toast(`⭐ Thanks ${short(a.nickname)}! ${fmt(total)} 🪙`, cls + ' gift');
+  if (total < 30) return thankToast();
   const d = document.createElement('div');
+  d._asToast = thankToast;
   d.className = 'thx' + (total >= 100 ? ' ribbon' : '');
   d.innerHTML = `<div class="gi">${giftIcon(a.giftName, a.coins)}</div><div class="tt">
     <div class="t1">Thank you <b>${esc(short(a.nickname))}</b>!</div>
     <div class="t2">${esc(short(a.giftName || 'Gift'))}${a.repeat > 1 ? ' ×' + a.repeat : ''} · ${fmt(total)} 🪙 for ${esc(teams[a.team].label)}</div></div>`;
   thanksQueue.push(d);
-  // a long backlog keeps the newest few (ribbons first) rather than lagging behind the battle
-  while (thanksQueue.length > 4){ const i = thanksQueue.findIndex(x => !x.classList.contains('ribbon')); thanksQueue.splice(i < 0 ? 0 : i, 1); }
+  // a long backlog must not lag behind the battle: the oldest waiting pill is thanked with a
+  // toast now (ribbons keep their turn)
+  while (thanksQueue.length > THANKS_WAIT_MAX){
+    const i = thanksQueue.findIndex(x => !x.classList.contains('ribbon'));
+    if (i < 0) break;
+    thanksQueue.splice(i, 1)[0]._asToast();
+  }
   if (!thanksShowing) nextThanks();
 }
 function nextThanks(){
   const d = thanksQueue.shift();
   thanksShowing = !!d; if (!d) return;
-  const ms = thanksQueue.length ? 2200 : 3500;   // shorter while others wait
+  const waiting = thanksQueue.length;              // shorter while others wait, a ribbon at least 1.8s
+  const ms = !waiting ? 3500 : Math.max(d.classList.contains('ribbon') ? 1800 : 1200, 2200 - 250 * (waiting - 1));
   d.style.animationDuration = ms + 'ms';
   $('#thanks').appendChild(d);
   setTimeout(() => { d.remove(); nextThanks(); }, ms);
