@@ -966,7 +966,9 @@ async function projectile(from, to, colors, tier){
 }
 function burstAt(p, color){ const b = addFx('burst', p.x, p.y, { background:`radial-gradient(circle, #fff, ${color} 50%, transparent 70%)` }); setTimeout(() => b.remove(), 600); }
 // Damage / heal numbers: spawn above the head of the player at p, stay inside the pitch,
-// and show "CRIT" as a small label above the number.
+// and show "CRIT" as a small label above the number. In a burst, a number that would land on
+// one still on screen is stacked just below it (numbers rise at the same speed, so they stay
+// apart) instead of piling up on one spot.
 function popup(p, text, cls){
   const mon = [teams.R.el.mon, teams.B.el.mon].map(el => ({ el, c:center(el) }))
     .sort((a, b) => Math.hypot(a.c.x - p.x, a.c.y - p.y) - Math.hypot(b.c.x - p.x, b.c.y - p.y))[0];
@@ -974,14 +976,32 @@ function popup(p, text, cls){
   const crit = /^CRIT /.test(text), body = crit ? text.slice(5) : text;
   const d = addFx('dmg ' + (cls || ''), p.x + (Math.random() - .5) * 40, p.y - h * .45 + (Math.random() - .5) * 12, null,
     (crit ? '<small>CRIT!</small>' : '') + `<span>${esc(body)}</span>`);
-  const w = d.offsetWidth, ht = d.offsetHeight, fw = field.clientWidth;
+  const w = d.offsetWidth, ht = d.offsetHeight, fw = field.clientWidth, fh = field.clientHeight;
   let x = Math.max(w / 2 + 6, Math.min(fw - w / 2 - 6, parseFloat(d.style.left)));
-  const y = Math.max(ht / 2 + 30, parseFloat(d.style.top));
+  let y = Math.max(ht / 2 + 30, parseFloat(d.style.top));
   // keep clear of the HP boxes: slide sideways (towards the middle of the pitch) past a box
-  for (const box of [teams.R.el.hp, teams.B.el.hp]){
+  const clearBoxes = () => { for (const box of [teams.R.el.hp, teams.B.el.hp]){
     const l = box.offsetLeft, r = l + box.offsetWidth, t = box.offsetTop - 14, b = box.offsetTop + box.offsetHeight;
     if (x + w / 2 > l && x - w / 2 < r && y + ht / 2 > t && y - ht / 2 - 30 < b) x = l > fw / 2 ? l - w / 2 - 6 : r + w / 2 + 6;
+  } };
+  clearBoxes();
+  const f = field.getBoundingClientRect(), sc = f.width / 540;
+  const now = performance.now();
+  d._born = now;
+  const others = [...fx.querySelectorAll('.dmg')].filter(o => o !== d).map(o => {
+    // a number that just appeared is still growing in: use its full size where it was placed
+    if (now - (o._born || 0) < 250){ const ox = parseFloat(o.style.left), oy = parseFloat(o.style.top), ow = o.offsetWidth / 2, oh = o.offsetHeight / 2;
+      return { l:ox - ow, r:ox + ow, t:oy - oh, b:oy + oh }; }
+    const r = o.getBoundingClientRect();
+    return { l:(r.left - f.left) / sc, r:(r.right - f.left) / sc, t:(r.top - f.top) / sc, b:(r.bottom - f.top) / sc };
+  });
+  for (let i = 0; i < 6; i++){
+    const hit = others.find(o => x + w / 2 > o.l && x - w / 2 < o.r && y + ht / 2 > o.t && y - ht / 2 < o.b);
+    if (!hit) break;
+    y = hit.b + ht / 2 + 4;
   }
+  y = Math.min(y, fh - ht / 2 - 4);
+  clearBoxes(); // the HP boxes matter more than a little overlap between numbers
   d.style.left = x + 'px'; d.style.top = y + 'px';
   setTimeout(() => d.remove(), 1250);
 }
