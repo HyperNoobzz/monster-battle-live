@@ -49,7 +49,7 @@ These links always point to the newest version. All versions are on the [Release
 - Each viewer can use a command once every 2 seconds (adjustable). Comments that arrive together become one team volley.
 - Comment attacks land immediately, about 0.25 s after the comment reaches the game, even while gift animations are playing.
 - Every **30** commands from a team charge a **⚡ POWER move** (10% of the enemy's max HP).
-- Every **100 likes** per team = a free attack (3%). A **follow** = a free attack (6%). A **share** heals 4% (once per viewer per 30 s, at most 2 share heals waiting per team).
+- Every **100 likes** per team = a free attack (3%). A **follow** = a free attack (6%), once per viewer per session. A **share** heals 4% (once per viewer per 30 s, at most 2 share heals waiting per team).
 - Critical hits deal ×2. A knockout wins the round, crowns the team's top damage dealer as **👑 MVP**, and both players come back with a higher level next round.
 - **🔥 COMEBACK:** a team more than 40 points of HP % behind the other deals ×1.5 damage (viewers' attacks only, not the CPU's).
 - After the winner banner comes a **~5 s break** over the pitch: the round's top 3 damage dealers, the score and a *Ronde berikut 5…1* countdown. New viewers can join during it (the break names them).
@@ -68,7 +68,7 @@ Built for small LIVEs (0–10 viewers): a round should end in about 60–90 seco
 
 - **Greetings:** a viewer who enters the LIVE is greeted in the message bar ("👋 Halo Rizky! Ketik 1 atau 2 untuk ikut main"). At most one greeting every 4 s; people who arrive in between are greeted together ("👋 Halo Rizky, Ana +5!"). Greetings wait while battle lines are fresh, and after 6 s of waiting go to a small toast instead.
 - **Regulars:** the game remembers viewers on this computer (name, MVPs, total damage, last seen; the 500 most recent, in the browser's local storage, `mb_viewers`). A viewer who did damage in an earlier stream is welcomed back: "🔥 Rizky (MVP ×4) kembali!".
-- **Follow:** a big pink ribbon "❤️ TERIMA KASIH SUDAH FOLLOW, Rizky!" with a jingle, plus the follow's free hit. Once per viewer per session (TikTok sometimes repeats follows).
+- **Follow:** a big pink ribbon "❤️ TERIMA KASIH SUDAH FOLLOW, Rizky!" with a jingle, plus the follow's free hit. Both only once per viewer per session: TikTok sometimes repeats follows, and TikFinity reports one follow twice (`social` and `follow`).
 - **🏆 TOP HARI INI:** the session's top 3 damage dealers (with 👑 MVP counts) take turns with the *Cara lain* card every 10 s, in the same spot. The CPU is never listed.
 - **Hype:** *COMBO ×12!* next to a player when its team keeps hitting (hits within 3 s of each other; the number grows); *⚠ HP KRITIS!* on an HP box under 20% (with a heartbeat when it is hit); *🎯 tinggal 1 hit lagi untuk KO!* when one more comment hit would finish the round; *🔥 COMEBACK* and *⚡ POWER SIAP* (power bar at 90%) next to the player; critical hits are announced for comment volleys too.
 - **Idle lines** alternate the join call-to-action with concrete goals ("Tim RONALDO butuh 12 hit lagi!", "MESSI tertinggal — ayo comeback!") and tips.

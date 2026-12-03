@@ -181,7 +181,14 @@ class Audience {
         if (Math.floor(m.likes[team] / goal) > Math.floor(before / goal)) A.hurt(team, 'like', Date.now()); // a free attack
       },
       async share(v) { A.emit('share', v, {}); await A.place(v); },
-      async follow(v) { A.emit('follow', v, {}); A.hurt(await A.place(v), 'follow', Date.now()); },
+      // The game gives the ribbon and the free hit once per viewer per session; a repeated
+      // follow does nothing (not even a team placement).
+      async follow(v) {
+        A.emit('follow', v, {});
+        if (v.followed) return;
+        v.followed = true;
+        A.hurt(await A.place(v), 'follow', Date.now());
+      },
       async request(v, kind) {
         const token = ++A.songSeq, now = Date.now();
         const title = kind === 'notfound' ? 'notfound zzqx' : kind === 'blocked' ? 'blocked video ' + rng.pick(SONG_TITLES) : kind === 'nasty' ? rng.pick(NASTY.songs) : rng.pick(SONG_TITLES);

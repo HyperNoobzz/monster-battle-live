@@ -1598,13 +1598,19 @@ setInterval(greetTick, 500);
 const followQ = [];
 const followThanked = new Set();
 let followShowing = false;
+// Returns false for a viewer already thanked this session: TikTok sometimes repeats a follow,
+// and TikFinity sends both "social" (follow) and "follow" for one follow. Only the first one
+// gets the ribbon and the free hit.
 function followThanks(user, nickname, k){
-  if (followThanked.has(user)) return;            // TikTok sometimes repeats a follow
+  if (followThanked.has(user)) return false;
   followThanked.add(user);
   const last = followQ[followQ.length - 1];
-  if (last && last.k === k && followQ.length >= 1) { last.more++; return; }
-  followQ.push({ nickname, k, more:0 });
-  if (!followShowing) nextFollow();
+  if (last && last.k === k) last.more++;
+  else {
+    followQ.push({ nickname, k, more:0 });
+    if (!followShowing) nextFollow();
+  }
+  return true;
 }
 function nextFollow(){
   const f = followQ.shift();
@@ -1711,9 +1717,9 @@ function handleEvent(e){
       break;
     }
     case 'follow': {
+      if (followThanked.has(user)) break;   // once per viewer per session (repeats and TikFinity's double event)
       const team = teamOf(user, nickname);
-      followThanks(user, nickname, team);
-      enqueue({ kind:'attack', source:'follow', team, user, nickname });
+      if (followThanks(user, nickname, team)) enqueue({ kind:'attack', source:'follow', team, user, nickname });
       break;
     }
     case 'status': {
