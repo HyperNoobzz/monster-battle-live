@@ -12,6 +12,7 @@
   --ink:#1b1e2b; --paper:#f8f8f0; --gold:#ffcf3a;
   --hp-green:#3ee06b; --hp-yellow:#ffd23a; --hp-red:#ff4a3a;
   --pixel:'Press Start 2P', monospace; --sans:'Nunito', system-ui, sans-serif;
+  --outline:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink),2px 2px 0 var(--ink),-2px 2px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#0b0d16;overflow:hidden;font-family:var(--sans);color:var(--ink)}
@@ -20,14 +21,19 @@ body.transparent{background:transparent}
 #stage{position:relative;width:540px;height:960px;transform-origin:center center;overflow:hidden;
   background:linear-gradient(#1a1f3a,#10132a);box-shadow:0 0 60px #000a}
 /* ---------- portrait layout, TikTok-safe ----------
-   On viewers' phones TikTok covers the top ~110px (host name, viewers), the lower-left
-   (comments) and the bottom bar. Everything important sits between y 110 and 566,
-   or in the right-hand column below it; the lower-left stays calm so comments read well. */
+   On viewers' phones (~390px wide, so 1 stage px ≈ 0.72 phone px) TikTok covers the top
+   ~110px (host name, viewers), the lower-left (comments, x < 356, y 590-900) and the bottom
+   bar (y > 900). Everything important sits between y 118 and 592, or in the right-hand
+   column (x ≥ 374, y ≤ 860). Text rule: Press Start 2P ≥ 12px, Nunito ≥ 14px (≥ 13px for
+   small secondary text). */
 #stage{background:
   radial-gradient(ellipse 45% 16% at 12% 0%, #fff6c850 0%, transparent 70%),
   radial-gradient(ellipse 45% 16% at 88% 0%, #fff6c850 0%, transparent 70%),
-  radial-gradient(circle at 3px 3px, #ffffff1a 1.5px, transparent 2px) 0 0/12px 10px,
   linear-gradient(#0d1230 0%, #1d2555 11%, #121736 62%, #090c1e 100%)}
+/* subtle dots only up top: below the pitch they turn into grey haze once the stream is downscaled */
+#stage::before{content:"";position:absolute;left:0;right:0;top:0;height:222px;pointer-events:none;
+  background:radial-gradient(circle at 3px 3px, #ffffff14 1.5px, transparent 2px) 0 0/12px 10px;
+  -webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
 #topband{position:absolute;left:0;right:0;top:0;height:110px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#fff}
 #title{font-family:var(--pixel);font-size:19px;letter-spacing:2px;text-shadow:0 0 14px #ffcf3a99,3px 3px 0 #000a}
 #title .ball{display:inline-block;animation:spin 5s linear infinite}
@@ -36,39 +42,42 @@ body.transparent{background:transparent}
 #conn.live i{background:#ff2d55;box-shadow:0 0 8px #ff2d55;animation:pulse 1.2s infinite}
 #conn.sim i{background:#ffcf3a}
 @keyframes pulse{50%{opacity:.35}}
-#scoreboard{position:absolute;left:50%;top:113px;transform:translateX(-50%);display:flex;height:44px;filter:drop-shadow(0 5px 10px #000a)}
-#scoreboard .sb{display:flex;align-items:center;gap:10px;color:#fff;font-family:var(--pixel);font-size:11px;white-space:nowrap}
+/* scoreboard: y 118-158 */
+#scoreboard{position:absolute;left:50%;top:118px;transform:translateX(-50%);display:flex;height:40px;max-width:528px;filter:drop-shadow(0 5px 10px #000a)}
+#scoreboard .sb{display:flex;align-items:center;gap:10px;color:#fff;font-family:var(--pixel);font-size:12px;white-space:nowrap;min-width:0}
+#scoreboard .sb > span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #scoreboard .sb.r{background:linear-gradient(90deg,var(--red-dark),var(--red));padding:0 26px 0 18px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%)}
 #scoreboard .sb.b{background:linear-gradient(90deg,var(--blue),var(--blue-dark));padding:0 18px 0 26px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%)}
-#scoreboard .sb.mid{background:#0b0e26;color:var(--gold);font-size:8px;padding:0 24px;margin:0 -14px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);z-index:1}
-#scoreboard b{font-family:var(--sans);font-weight:900;font-size:22px;line-height:1;background:#fff;color:var(--ink);padding:5px 8px 4px;border-radius:4px;min-width:34px;text-align:center}
+#scoreboard .sb.mid{flex:none;background:#0b0e26;color:var(--gold);font-size:12px;padding:0 24px;margin:0 -14px;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);z-index:1}
+#scoreboard b{flex:none;font-family:var(--sans);font-weight:900;font-size:22px;line-height:1;background:#fff;color:var(--ink);padding:4px 8px 3px;border-radius:4px;min-width:34px;text-align:center}
 #frame{position:absolute;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 0 2px #ffffff18,inset 0 0 70px #000a}
 #frame::before,#frame::after{content:"";position:absolute;top:110px;bottom:0;width:4px}
 #frame::before{left:0;background:linear-gradient(var(--red),transparent 75%)}
 #frame::after{right:0;background:linear-gradient(var(--blue),transparent 75%)}
-#msgbar{position:absolute;left:10px;right:10px;top:164px;height:58px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;
-  box-shadow:inset 0 0 0 3px #c9c2a6,0 5px 14px #0008;padding:4px 28px 4px 14px;display:flex;align-items:center;font-weight:900;font-size:16px;line-height:1.25;z-index:2}
+/* battle message: y 162-216, never more than two lines */
+#msgbar{position:absolute;left:10px;right:10px;top:162px;height:54px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;
+  box-shadow:inset 0 0 0 3px #c9c2a6,0 5px 14px #0008;padding:2px 28px 2px 14px;display:flex;align-items:center;font-weight:900;font-size:16px;line-height:1.2;z-index:2}
 #msgbar .arrow{position:absolute;right:10px;bottom:5px;font-size:10px;animation:pulse 1s infinite}
-/* ---------- field ---------- */
-#field{position:absolute;top:226px;left:0;width:540px;height:340px;overflow:hidden;border-top:2px solid #ffffff30;border-bottom:2px solid #ffffff30;
+/* ---------- field (pitch): y 222-552 ---------- */
+#field{position:absolute;top:222px;left:0;width:540px;height:330px;overflow:hidden;border-top:2px solid #ffffff30;border-bottom:2px solid #ffffff30;
   background:
    radial-gradient(ellipse 30% 22% at 12% 0%, #fffbe0cc 0%, transparent 70%),
    radial-gradient(ellipse 30% 22% at 88% 0%, #fffbe0cc 0%, transparent 70%),
    radial-gradient(ellipse 132px 40px at 50% 70%, transparent 94%, #ffffff66 95%, #ffffff66 99%, transparent 100%),
-   radial-gradient(circle at 3px 3px, #ffffff22 1.6px, transparent 2.2px) 0 0/12px 10px,
+   radial-gradient(circle at 3px 3px, #ffffff10 1.6px, transparent 2.2px) 0 0/12px 10px,
    linear-gradient(#141a3a 0%,#2a3466 30%,#3a4a7a 32%,#3a4a7a 33%, transparent 33%),
    repeating-linear-gradient(90deg,#3fa34a 0 54px,#379441 54px 108px)}
 #field::before{content:"";position:absolute;left:0;right:0;top:33%;height:4px;background:#ffffffaa}
 
 .platform{position:absolute;border-radius:50%;background:radial-gradient(ellipse at center,#00000040 0%,#00000022 55%,transparent 72%);z-index:0}
-#platB{left:326px;top:128px;width:176px;height:40px}
-#platR{left:18px;top:290px;width:254px;height:56px}
+#platB{left:334px;top:128px;width:172px;height:38px}
+#platR{left:6px;top:292px;width:258px;height:54px}
 .mon{position:absolute;transition:filter .2s}
 .mon svg{width:100%;height:100%;overflow:visible}
 .mon .bob{width:100%;height:100%;animation:bob 2.4s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-6px) scaleY(1.02)}}
-#monB{left:338px;top:2px;width:152px;height:158px}
-#monR{left:40px;top:126px;width:206px;height:206px}
+#monB{left:344px;top:2px;width:152px;height:152px}
+#monR{left:20px;top:104px;width:226px;height:226px}
 #monR .bob{animation-delay:-1.2s}
 .mon.hit{animation:shake .4s}
 .mon.flash{filter:brightness(3) saturate(0)}
@@ -79,114 +88,173 @@ body.transparent{background:transparent}
 .lungeR{animation:lungeR .35s}.lungeB{animation:lungeB .35s}
 @keyframes lungeR{50%{transform:translate(36px,-24px)}}
 @keyframes lungeB{50%{transform:translate(-36px,24px)}}
-/* HP boxes */
-.hpbox{position:absolute;width:226px;background:var(--paper);border:3px solid var(--ink);border-radius:12px 4px 12px 4px;padding:13px 9px 6px;box-shadow:4px 4px 0 #0005;z-index:1}
-#hpB{left:12px;top:14px}
-#hpR{left:302px;top:213px}
-.hpbox .team{position:absolute;top:-14px;left:10px;font-family:var(--pixel);font-size:9px;color:#fff;padding:4px 7px;border-radius:4px;border:2px solid var(--ink)}
-#hpR .team{background:var(--red)}#hpB .team{background:var(--blue)}
-.hpbox .row1{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.hpbox .name{font-family:var(--pixel);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hpbox .lv{font-family:var(--pixel);font-size:10px;white-space:nowrap}
-.hpbox .row2{display:flex;align-items:center;gap:6px;margin-top:5px}
-.hpbox .hplabel{font-family:var(--pixel);font-size:8px;color:var(--gold);background:#4a3c1e;padding:2px 4px;border-radius:3px}
-.hpbar{flex:1;height:11px;background:#4b4f5e;border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+/* HP boxes: compact, slightly translucent, so the players draw the eye first */
+.hpbox{position:absolute;width:200px;background:#f8f8f0eb;border:2px solid var(--ink);border-radius:10px 4px 10px 4px;padding:14px 8px 5px;box-shadow:0 4px 10px #0006;z-index:1}
+#hpB{left:10px;top:16px}
+#hpR{left:330px;top:220px}
+.hpbox .team{position:absolute;top:-12px;left:8px;display:flex;align-items:center;gap:0;height:24px;max-width:240px;color:#fff;padding:0 4px 0 8px;border-radius:5px;border:2px solid var(--ink);white-space:nowrap}
+.hpbox .team .tl-R,.hpbox .team .tl-B{font-family:var(--pixel);font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.hpbox .team .fans,.hpbox .team .join{font-weight:900;font-size:14px;margin-left:5px;flex:none}
+.hpbox .team .join{display:none;color:var(--gold);animation:pulse 1.2s infinite}
+.hpbox .team .join::before{content:"· join now!"}
+.hpbox .team.empty .fans{display:none}
+.hpbox .team.empty .join{display:inline}
+.hpbox .team .lv{flex:none;font-family:var(--pixel);font-size:12px;margin-left:6px;background:#0005;border-radius:3px;padding:3px 4px 2px}
+#hpR .team{background:var(--red);left:auto;right:8px}#hpB .team{background:var(--blue)}
+.hpbox .row2{display:flex;align-items:center;gap:6px}
+.hpbox .hplabel{font-family:var(--pixel);font-size:12px;color:var(--gold);background:#4a3c1e;padding:2px 3px 1px;border-radius:3px;line-height:13px}
+.hpbar{flex:1;height:16px;background:#4b4f5e;border:2px solid var(--ink);border-radius:8px;overflow:hidden}
 .hpbar div{height:100%;width:100%;background:var(--hp-green);transition:width .5s ease-out,background .3s}
-.hpbox .row3{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-weight:900;font-size:12px}
-.type{font-family:var(--pixel);font-size:8px;color:#fff;padding:3px 6px;border-radius:4px;text-shadow:1px 1px 0 #0006}
-.hpbox .meta{font-size:11px;font-weight:800;color:#555;margin-top:3px;display:flex;justify-content:space-between}
-.bars{display:flex;gap:6px;margin-top:3px}
-.likebar,.powbar{flex:1;height:5px;background:#ddd;border-radius:3px;overflow:hidden}
+.hpbox .row3{display:flex;justify-content:space-between;align-items:center;gap:6px;height:20px;margin-top:1px}
+.hpbox .hpnum{font-weight:900;font-size:16px;line-height:20px;margin-left:auto;white-space:nowrap}
+.hpbox .sh{font-weight:900;font-size:14px;color:#1270b0;white-space:nowrap}
+.hpbox .meta{display:flex;gap:8px;font-size:13px;font-weight:800;color:#4a4f5e}
+.hpbox .stat{flex:1;min-width:0;white-space:nowrap}
+.hpbox .stat i{display:block;height:4px;margin-top:1px;background:#d6d3c4;border-radius:2px;overflow:hidden}
 .likebar div,.powbar div{height:100%;width:0;background:#ff4f8b;transition:width .3s}
 .powbar div{background:#f0a400}
-.hpbox .sh{color:#1683c4}
-.hpbox .mvp{margin-top:3px;font-size:11px;font-weight:900;color:#7a5a00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hpbox .mvp.none{color:#999;font-weight:800}
+.hpbox .mvp{margin-top:2px;font-size:14px;line-height:18px;font-weight:900;color:#7a5a00;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hpbox .mvp.none{color:#6b6355;font-weight:800}
 .mon.shielded::after{content:"";position:absolute;left:-4%;right:-4%;top:-2%;bottom:-6%;border-radius:50%;border:4px solid #7fd8ffb0;background:radial-gradient(circle,#7fd8ff00 55%,#7fd8ff40);animation:pulse 1.6s infinite;pointer-events:none}
-.dmg.shield{color:#7fd8ff}
+/* "comment 1/2 to join" call-to-action, shown next to a player while their team has no fans */
+.cta{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 7px;text-align:center;
+  background:#0d1028e6;border:2px solid var(--gold);border-radius:12px;color:#fff;font-weight:900;font-size:15px;line-height:1.1;box-shadow:0 4px 14px #000a;
+  animation:ctapulse 1.4s ease-in-out infinite;pointer-events:none}
+.cta[hidden]{display:none}
+.cta .k1{display:flex;align-items:center;gap:6px;font-size:14px}
+.cta kbd{font-family:var(--pixel);font-size:20px;line-height:1;color:#fff;border:2px solid #fff;border-radius:6px;padding:4px 3px 2px 5px;min-width:0;box-shadow:0 3px 0 #0008}
+.cta .nm{white-space:nowrap}
+#ctaR kbd{background:var(--red)}#ctaB kbd{background:var(--blue)}
+#ctaR .nm{color:#ff8a98}#ctaB .nm{color:#8cc0ff}
+#ctaB{left:226px;top:36px;width:128px}
+#ctaR{left:198px;top:236px;width:126px}
+@keyframes ctapulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06);border-color:#fff}}
 /* fx */
 #fx{position:absolute;inset:0;pointer-events:none}
 .orb{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
 .orb svg{width:100%;height:100%;display:block;animation:spin .35s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.dmg{position:absolute;font-family:var(--pixel);font-size:22px;color:#fff;-webkit-text-stroke:2px var(--ink);paint-order:stroke;transform:translate(-50%,-50%);animation:rise 1.1s ease-out forwards;white-space:nowrap}
-.dmg.crit{font-size:30px;color:var(--gold)}
+/* damage numbers: thick outline, stay fully visible for most of their life */
+.dmg{position:absolute;z-index:2;display:flex;flex-direction:column;align-items:center;font-family:var(--pixel);font-size:24px;line-height:1;color:#fff;
+  text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 3px 0 var(--ink),-3px 3px 0 var(--ink),3px -3px 0 var(--ink),-3px -3px 0 var(--ink),0 5px 0 #0007;
+  transform:translate(-50%,-50%);animation:rise 1.2s linear forwards;white-space:nowrap}
+.dmg small{font-size:12px;color:#fff;background:#d81f3a;border:2px solid var(--ink);border-radius:4px;padding:3px 4px 1px;margin-bottom:4px;text-shadow:none}
+.dmg.crit{font-size:32px;color:var(--gold)}
 .dmg.heal{color:#59ff8c}
-@keyframes rise{0%{transform:translate(-50%,-30%) scale(.5);opacity:0}15%{transform:translate(-50%,-50%) scale(1.25);opacity:1}100%{transform:translate(-50%,-140%) scale(1);opacity:0}}
+.dmg.shield{color:#7fd8ff}
+.dmg.star{color:#ffe14a;font-size:26px}
+@keyframes rise{0%{transform:translate(-50%,-30%) scale(.6);opacity:0}10%{transform:translate(-50%,-50%) scale(1.2);opacity:1}18%{transform:translate(-50%,-55%) scale(1)}75%{opacity:1}100%{transform:translate(-50%,-130%) scale(1);opacity:0}}
 .burst{position:absolute;border-radius:50%;transform:translate(-50%,-50%);animation:burst .5s ease-out forwards}
 @keyframes burst{from{width:10px;height:10px;opacity:1}to{width:200px;height:200px;opacity:0}}
-#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .15s}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .15s;z-index:4}
 #stage.quake{animation:quake .5s}
 @keyframes quake{20%{transform:var(--scale) translate(-8px,6px)}40%{transform:var(--scale) translate(8px,-6px)}60%{transform:var(--scale) translate(-6px,-4px)}80%{transform:var(--scale) translate(4px,4px)}}
-/* toast feed */
-#toasts{position:absolute;left:252px;right:10px;top:158px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none;z-index:2}
-.toast{font-weight:900;font-size:11.5px;color:#fff;padding:1px 9px;border-radius:20px;background:#000a;animation:toast 2.6s forwards;white-space:nowrap;max-width:276px;overflow:hidden;text-overflow:ellipsis}
-.toast.r{background:#c81e3ccc}.toast.b{background:#1a5fc8cc}
+/* toast feed (joins, shields, heals, small gifts): between BLUE's player and RED's HP box */
+#toasts{position:absolute;left:220px;right:8px;top:154px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none;z-index:2;transition:opacity .2s}
+.toast{font-weight:900;font-size:14px;line-height:20px;color:#fff;padding:1px 10px;border-radius:20px;background:#000b;animation:toast 2.6s forwards;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px #0006}
+.toast.r{background:#c81e3ce6}.toast.b{background:#1a5fc8e6}
+.toast.gift{box-shadow:0 0 0 2px var(--gold),0 2px 6px #0006}
 @keyframes toast{0%{opacity:0;transform:translateY(8px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
-/* speed tag */
-#speed{position:absolute;left:10px;bottom:8px;z-index:2;font-family:var(--pixel);font-size:10px;color:#fff;background:#000a;padding:5px 8px;border-radius:6px;display:none}
-/* banner */
-#banner{position:absolute;left:0;right:0;top:96px;z-index:3;text-align:center;color:#fff;pointer-events:none;opacity:0;transform:scale(.6);transition:all .35s cubic-bezier(.2,1.5,.5,1)}
-#banner.show{opacity:1;transform:none}
-#banner .big{font-family:var(--pixel);font-size:30px;text-shadow:4px 4px 0 var(--ink),-2px -2px 0 var(--ink),2px -2px 0 var(--ink),-2px 2px 0 var(--ink)}
-#banner .sub{display:inline-block;margin-top:12px;font-weight:900;font-size:19px;background:#000b;padding:8px 16px;border-radius:10px}
+/* gift thanks: their own channel, a lower third at the bottom of the pitch (≥30 coins pill,
+   ≥100 coins full-width ribbon), one at a time. At the top it covered BLUE's HP bar and the
+   damage numbers above BLUE's head; down here it only covers legs and RED's meter rows. */
+#thanks{position:absolute;left:0;right:0;bottom:8px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:3;transition:opacity .2s}
+.thx{display:flex;align-items:center;gap:10px;max-width:440px;padding:5px 16px 5px 7px;border-radius:30px;background:linear-gradient(#2a2410f2,#120f06f2);border:3px solid var(--gold);color:#fff;box-shadow:0 0 18px #ffcf3a66,0 6px 14px #000a;
+  animation:thx 3.5s cubic-bezier(.2,1.4,.5,1) forwards}
+.thx .gi{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1}
+.thx .gi img{width:36px;height:36px;object-fit:contain;display:block}
+.thx .tt{min-width:0;display:flex;flex-direction:column}
+.thx .t1{font-weight:900;font-size:18px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thx .t1 b{color:var(--gold)}
+.thx .t2{font-weight:800;font-size:14px;line-height:17px;color:#ffe9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thx.ribbon{align-self:stretch;max-width:none;margin:0 6px;border-radius:12px;padding:6px 16px 6px 10px;justify-content:center;
+  background:linear-gradient(90deg,#7a4a00f5,#e0a000f5 30%,#ffcf3af5 50%,#e0a000f5 70%,#7a4a00f5);border-color:#fff3c4;color:var(--ink);box-shadow:0 0 30px #ffcf3a99,0 8px 18px #000b}
+.thx.ribbon .gi,.thx.ribbon .gi img{width:44px;height:44px;font-size:36px}
+.thx.ribbon .t1{font-size:20px;line-height:24px}
+.thx.ribbon .t1 b{color:#7a1a00}
+.thx.ribbon .t2{color:#3a2a00}
+@keyframes thx{0%{opacity:0;transform:translateY(18px) scale(.8)}8%{opacity:1;transform:none}88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(10px)}}
+/* hype tag (many actions queued): top centre of the pitch */
+#speed{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:2;font-weight:900;font-size:15px;line-height:20px;color:var(--gold);background:#0d1028e6;border:2px solid var(--gold);padding:1px 10px;border-radius:14px;display:none;white-space:nowrap}
+/* knockout banner: dark backdrop over the whole pitch, team name over a big gold WINS! */
+#banner{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity .3s}
+#banner::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 50%,#05071ae6 0%,#05071acc 55%,#05071a99 100%)}
+#banner > *{position:relative;transform:scale(.6);transition:transform .35s cubic-bezier(.2,1.5,.5,1)}
+#banner.show{opacity:1}
+#banner.show > *{transform:none}
+#banner.show ~ #toasts,#banner.show ~ #thanks,#banner.show ~ #speed{opacity:0}
+#banner .big{display:flex;flex-direction:column;align-items:center;gap:12px;font-family:var(--pixel);line-height:1;max-width:520px}
+#banner .bname{font-size:24px;text-shadow:var(--outline),0 5px 0 #000a;white-space:nowrap}
+#banner .bwins{font-size:32px;color:var(--gold);text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 3px 0 var(--ink),-3px -3px 0 var(--ink),3px -3px 0 var(--ink),-3px 3px 0 var(--ink),0 6px 0 #000a,0 0 24px #ffcf3a88}
+#banner .sub{display:inline-block;max-width:500px;font-weight:900;font-size:18px;background:#000c;border:2px solid #ffffff30;padding:7px 16px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ---------- message ---------- */
-#msg{transition:opacity .15s}
+#msg{flex:1;min-width:0;transition:opacity .15s;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-height:2.4em}
+#msg .ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #msg img{width:22px;height:22px;object-fit:contain;vertical-align:-5px}
 #msg .hl{color:#c4162f}#msg .hb{color:#1452b8}#msg .gold{color:#b07800}
-/* ---------- right column (free of TikTok comments) ---------- */
-#side{position:absolute;left:360px;right:8px;top:576px;display:flex;flex-direction:column;gap:6px;z-index:2}
-.card{background:#0d1028d9;border:1px solid #ffffff26;border-radius:10px;padding:7px 8px;color:#fff;box-shadow:0 6px 16px #0008}
-.card h5{font-family:var(--pixel);font-size:7px;color:var(--gold);letter-spacing:1px;margin-bottom:5px}
-.hrow{display:flex;align-items:center;gap:5px;font-weight:800;font-size:12px;line-height:19px;white-space:nowrap}
-.hrow kbd{font-family:var(--pixel);font-size:9px;background:#fff;color:var(--ink);border-radius:4px;padding:3px 4px 2px;min-width:17px;text-align:center}
-.hrow kbd.kr{background:var(--red);color:#fff}.hrow kbd.kb{background:var(--blue);color:#fff}
-.hrow.cmds{gap:3px}.hrow.cmds kbd{margin-left:3px}.hrow.cmds kbd:first-child{margin-left:0}
-.hrow .tl-R{color:#ff8a98}.hrow .tl-B{color:#8cc0ff}
-.grow{display:flex;align-items:center;gap:6px;height:32px}
-.grow .gi{width:30px;height:30px;flex:none;font-size:22px;display:flex;align-items:center;justify-content:center}
-.grow .gi img{width:30px;height:30px;object-fit:contain;display:block}
+#msg .k{display:inline-block;font-family:var(--pixel);font-size:12px;line-height:1;color:#fff;padding:3px 4px 2px 5px;border-radius:4px;border:2px solid var(--ink);vertical-align:2px}
+#msg .k.kr{background:var(--red)}#msg .k.kb{background:var(--blue)}
+/* ---------- controls strip under the pitch: y 556-588, above TikTok's comments ---------- */
+#keys{position:absolute;left:10px;right:10px;top:556px;height:32px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;z-index:2;
+  background:#0d1028e6;border:1px solid #ffffff2e;border-radius:10px;color:#fff;font-weight:900;font-size:15px;white-space:nowrap;box-shadow:0 6px 16px #0008}
+#keys .kg{display:flex;align-items:center;gap:5px;min-width:0}
+#keys .kg:last-child{flex:none}
+#keys .kg > span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#keys .kg kbd + kbd,#keys .kg span + kbd{margin-left:5px}
+kbd{font-family:var(--pixel);font-size:12px;line-height:1;background:#fff;color:var(--ink);border-radius:4px;padding:4px 3px 3px 4px;min-width:21px;text-align:center;flex:none}
+kbd.kr{background:var(--red);color:#fff}kbd.kb{background:var(--blue);color:#fff}
+.tl-R.c{color:#ff8a98}.tl-B.c{color:#8cc0ff}
+/* ---------- right column (free of TikTok comments): x ≥ 372, y 596-860 ---------- */
+#side{position:absolute;left:372px;right:6px;top:596px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.card{background:#0d1028e6;border:1px solid #ffffff2e;border-radius:10px;padding:6px;color:#fff;box-shadow:0 6px 16px #0008}
+.card h5{font-family:var(--pixel);font-size:12px;line-height:12px;font-weight:400;color:var(--gold);margin:1px 0 5px}
+.hrow{display:flex;align-items:center;gap:5px;font-weight:800;font-size:14px;line-height:18px;white-space:nowrap}
+.grow{display:flex;align-items:center;gap:5px;height:30px}
+.grow .gi{width:24px;height:24px;flex:none;font-size:19px;display:flex;align-items:center;justify-content:center}
+.grow .gi img{width:24px;height:24px;object-fit:contain;display:block}
 .grow .gt{min-width:0;flex:1}
-.grow .gn{display:flex;justify-content:space-between;gap:4px;font-weight:900;font-size:12px}
+.grow .gn{display:flex;justify-content:space-between;gap:4px;font-weight:900;font-size:14px;line-height:16px}
 .grow .gn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.grow .gn b{color:var(--gold);font-size:11px;white-space:nowrap}
-.grow .ge{font-size:10px;font-weight:800;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.grow.t3 .ge{color:#ffa6e6;opacity:1}
-/* song requests (lower-left; sits under TikTok's comments, which is fine for music) */
-#music{position:absolute;left:12px;top:592px;width:336px;z-index:2}
-#music .mrow{display:flex;gap:10px;align-items:center}
-#mArt{position:relative;width:72px;height:72px;flex:none;border-radius:8px;overflow:hidden;background:radial-gradient(circle,#3a4a8a,#141a3a);display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 4px 10px #0008}
+.grow .gn b{color:var(--gold);white-space:nowrap}
+.grow .ge{display:flex;justify-content:space-between;gap:4px;font-size:13px;line-height:15px;font-weight:800;white-space:nowrap}
+.grow .ge span{overflow:hidden;text-overflow:ellipsis;opacity:.8}
+.grow .ge em{font-style:normal;color:#ffe9a8;flex:none}
+.grow.t3 .ge span{color:#ffa6e6;opacity:1}
+/* song requests: a compact strip, lower-left (under TikTok's comments, which is fine for
+   music); hidden while nothing plays and nobody has asked for a song */
+#music{position:absolute;left:10px;top:596px;width:356px;height:54px;z-index:2;display:flex;gap:9px;align-items:center;padding:5px 9px 5px 5px}
+#music[hidden]{display:none}
+#mArt{position:relative;width:42px;height:42px;flex:none;border-radius:7px;overflow:hidden;background:radial-gradient(circle,#3a4a8a,#141a3a);display:flex;align-items:center;justify-content:center;font-size:22px}
 #mArt img{width:100%;height:100%;object-fit:cover;display:block}
-#mEq{position:absolute;left:6px;bottom:6px;display:flex;gap:2px;align-items:flex-end;height:16px}
+#mEq{position:absolute;left:4px;bottom:4px;display:flex;gap:2px;align-items:flex-end;height:14px}
 #mEq i{width:3px;background:#fff;border-radius:1px;animation:eq .8s ease-in-out infinite;box-shadow:0 0 4px #000}
 #mEq i:nth-child(2){animation-delay:-.3s}#mEq i:nth-child(3){animation-delay:-.55s}#mEq i:nth-child(4){animation-delay:-.15s}
-@keyframes eq{0%,100%{height:4px}50%{height:16px}}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
 #music.paused #mEq i{animation-play-state:paused}
-#music .minfo{min-width:0;flex:1;font-size:12px;font-weight:800}
-#mNow{font-weight:900;font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#mBy{color:var(--gold);font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mBar{height:4px;background:#ffffff26;border-radius:2px;margin-top:7px;overflow:hidden}
+#music .minfo{min-width:0;flex:1}
+#mNow{font-weight:900;font-size:15px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#music .msub{display:flex;gap:6px;font-weight:800;font-size:13px;line-height:16px;white-space:nowrap}
+#mBy{color:var(--gold);overflow:hidden;text-overflow:ellipsis;min-width:0}
+#mNext{flex:none;opacity:.8}
+#mBar{height:3px;background:#ffffff26;border-radius:2px;margin-top:3px;overflow:hidden}
 #mBar div{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold),var(--blue));transition:width .5s linear}
-#mNext{margin-top:8px;font-size:11px;border-top:1px solid #ffffff1a;padding-top:6px}
-#mNext h6{font-family:var(--pixel);font-size:6px;color:var(--gold);margin-bottom:3px;font-weight:400}
-#mNext div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85;line-height:16px}
 /* the YouTube player only provides the audio: it stays loaded but is not shown */
 #ytWrap{position:absolute;left:0;top:0;width:200px;height:200px;opacity:.01;pointer-events:none;z-index:-1}
 #ytWrap iframe{width:200px;height:200px;border:0}
 /* setup helper: where TikTok's own UI covers the stream on phones */
 #zones{position:absolute;inset:0;pointer-events:none;z-index:6}
-#zones div{position:absolute;display:flex;align-items:center;justify-content:center;font-family:var(--pixel);font-size:8px;color:#fff;text-shadow:1px 1px 0 #000;
+#zones div{position:absolute;display:flex;align-items:center;justify-content:center;font-family:var(--pixel);font-size:12px;color:#fff;text-shadow:1px 1px 0 #000;
   background:repeating-linear-gradient(45deg,#ff2d5544 0 10px,#ff2d5522 10px 20px);border:2px dashed #ff2d55aa}
 .giftpop{position:absolute;font-size:54px;line-height:1;animation:giftpop 1.3s ease-out forwards;pointer-events:none}
 .giftpop img{width:72px;height:72px;object-fit:contain;display:block}
 @keyframes giftpop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}18%{transform:translate(-50%,-50%) scale(1.25);opacity:1}75%{transform:translate(-50%,-60%) scale(1);opacity:1}100%{transform:translate(-50%,-110%) scale(.9);opacity:0}}
-.dmg.star{color:#ffe14a;font-size:26px}
 .star-ring{position:absolute;border-radius:50%;transform:translate(-50%,-50%);border:6px solid #ffe14a;animation:burst .7s ease-out forwards}
 /* ---------- simulator ---------- */
 #gear{position:fixed;right:12px;bottom:12px;z-index:20;width:44px;height:44px;border-radius:50%;border:0;background:#fff2;color:#fff;font-size:22px;cursor:pointer;backdrop-filter:blur(4px);opacity:.35}
 #gear:hover{background:#fff4;opacity:1}
-body.clean #gear{display:none}
+body.clean #gear,body.desktop #gear{display:none}
 #sim{position:fixed;right:12px;bottom:66px;z-index:20;width:300px;max-height:calc(100vh - 90px);overflow:auto;background:#1c2140f2;color:#fff;border-radius:12px;padding:12px;font-size:13px;display:none;box-shadow:0 10px 40px #000a}
+body.desktop #sim{bottom:12px;max-height:calc(100vh - 24px)}
 #sim.open{display:block}
 #sim h3{font-family:var(--pixel);font-size:10px;margin:10px 0 6px;color:var(--gold)}
 #sim h3:first-child{margin-top:0}
@@ -227,53 +295,51 @@ body.clean #gear{display:none}
     <div class="mon" id="monR"><div class="bob"></div></div>
 
     <div class="hpbox" id="hpB">
-      <div class="team"><span class="tl-B">BLUE</span> · <span class="cnt">0</span> fans</div>
-      <div class="row1"><span class="name">—</span><span class="lv">Lv1</span></div>
+      <div class="team empty"><span class="tl-B">BLUE</span><span class="fans"> · <span class="cnt">0</span> fans</span><span class="join"></span> <span class="lv">Lv1</span></div>
       <div class="row2"><span class="hplabel">HP</span><div class="hpbar"><div></div></div></div>
-      <div class="row3"><span class="type">—</span><span class="hpnum">0/0</span></div>
-      <div class="meta"><span class="lk">❤ 0/100</span><span class="sh"></span><span class="pw">⚡ 0/30</span></div>
-      <div class="bars"><div class="likebar"><div></div></div><div class="powbar"><div></div></div></div>
+      <div class="row3"><span class="sh"></span><span class="hpnum">0/0</span></div>
+      <div class="meta"><span class="stat"><span class="lk">❤ 0/100</span><i class="likebar"><div></div></i></span><span class="stat"><span class="pw">⚡ 0/30</span><i class="powbar"><div></div></i></span></div>
       <div class="mvp none">No hits yet</div>
     </div>
     <div class="hpbox" id="hpR">
-      <div class="team"><span class="tl-R">RED</span> · <span class="cnt">0</span> fans</div>
-      <div class="row1"><span class="name">—</span><span class="lv">Lv1</span></div>
+      <div class="team empty"><span class="tl-R">RED</span><span class="fans"> · <span class="cnt">0</span> fans</span><span class="join"></span> <span class="lv">Lv1</span></div>
       <div class="row2"><span class="hplabel">HP</span><div class="hpbar"><div></div></div></div>
-      <div class="row3"><span class="type">—</span><span class="hpnum">0/0</span></div>
-      <div class="meta"><span class="lk">❤ 0/100</span><span class="sh"></span><span class="pw">⚡ 0/30</span></div>
-      <div class="bars"><div class="likebar"><div></div></div><div class="powbar"><div></div></div></div>
+      <div class="row3"><span class="sh"></span><span class="hpnum">0/0</span></div>
+      <div class="meta"><span class="stat"><span class="lk">❤ 0/100</span><i class="likebar"><div></div></i></span><span class="stat"><span class="pw">⚡ 0/30</span><i class="powbar"><div></div></i></span></div>
       <div class="mvp none">No hits yet</div>
     </div>
+    <div class="cta" id="ctaB"><div class="k1">COMMENT <kbd>2</kbd></div><div>TO JOIN <span class="nm tl-B">BLUE</span></div></div>
+    <div class="cta" id="ctaR"><div class="k1">COMMENT <kbd>1</kbd></div><div>TO JOIN <span class="nm tl-R">RED</span></div></div>
 
     <div id="fx"></div>
+    <div id="banner"><div class="big" id="bannerBig"><span class="bname"></span><span class="bwins">WINS!</span></div><div class="sub" id="bannerSub"></div></div>
     <div id="toasts"></div>
-    <div id="banner"><div class="big" id="bannerBig"></div><div class="sub" id="bannerSub"></div></div>
-    <div id="speed">⏩ x1</div>
+    <div id="thanks"></div>
+    <div id="speed">⚡ HYPE x1</div>
     <div id="flash"></div>
+  </div>
+
+  <div id="keys">
+    <span class="kg"><kbd class="kr">1</kbd><span>join <span class="tl-R c">RED</span></span></span>
+    <span class="kg"><kbd class="kb">2</kbd><span>join <span class="tl-B c">BLUE</span></span></span>
+    <span class="kg"><kbd>A</kbd>hit<kbd>D</kbd>shield<kbd>H</kbd>heal</span>
   </div>
 
   <div id="side">
     <div class="card" id="howto">
-      <h5>HOW TO PLAY</h5>
-      <div class="hrow"><kbd class="kr">1</kbd>join <span class="tl-R">RED</span></div>
-      <div class="hrow"><kbd class="kb">2</kbd>join <span class="tl-B">BLUE</span></div>
-      <div class="hrow cmds"><kbd>A</kbd>hit<kbd>D</kbd>shield<kbd>H</kbd>heal</div>
-      <div class="hrow" id="powHint">⚡ 30 commands = POWER</div>
+      <h5>MORE WAYS</h5>
+      <div class="hrow" id="powHint">⚡ 30 cmds = POWER</div>
       <div class="hrow" id="likeHint">❤ 100 likes = free hit</div>
       <div class="hrow">🔁 Share = heal</div>
-      <div class="hrow">🎵 <b>!req</b>&nbsp;song = music</div>
+      <div class="hrow"><span>🎵 <b>!req</b> song = music</span></div>
     </div>
     <div class="card" id="giftGuide"></div>
   </div>
-  <div class="card" id="music">
-    <h5>🎵 NOW PLAYING</h5>
-    <div class="mrow">
-      <div id="mArt">🎵</div>
-      <div class="minfo"><div id="mNow">Comment <b>!req</b> + song title</div><div id="mBy"></div><div id="mBar"><div></div></div></div>
-    </div>
-    <div id="mNext"></div>
-    <div id="ytWrap"><div id="ytPlayer"></div></div>
+  <div class="card" id="music" hidden>
+    <div id="mArt">🎵</div>
+    <div class="minfo"><div id="mNow">Comment <b>!req</b> + song title</div><div class="msub"><span id="mBy"></span><span id="mNext"></span></div><div id="mBar"><div></div></div></div>
   </div>
+  <div id="ytWrap"><div id="ytPlayer"></div></div>
   <div id="frame"></div>
   <div id="zones" hidden>
     <div style="left:0;right:0;top:0;height:110px">TIKTOK HEADER</div>
@@ -363,6 +429,8 @@ const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 if (params.has('clean')) document.body.classList.add('clean');
 if (params.has('transparent')) document.body.classList.add('transparent');
+// The desktop app opens the ⚙ panel with the S key and its Game menu: no button in the captured window.
+if (params.get('desktop') === '1') document.body.classList.add('desktop');
 
 /* ================= storage (best-effort) ================= */
 const store = {
@@ -593,10 +661,8 @@ function newMonster(team){
   renderHp(team);
 }
 function renderHp(team){
-  const m = team.mon, box = team.el.hp, T = TYPES[m.type];
-  box.querySelector('.name').textContent = m.name;
+  const m = team.mon, box = team.el.hp;
   box.querySelector('.lv').textContent = 'Lv' + m.level;
-  const t = box.querySelector('.type'); t.textContent = T.label; t.style.background = T.color;
   const pct = Math.max(0, m.hp / m.maxHp);
   const bar = box.querySelector('.hpbar div');
   bar.style.width = (pct * 100) + '%';
@@ -607,11 +673,14 @@ function renderHp(team){
 }
 function renderTeamMeta(team){
   team.el.hp.querySelector('.cnt').textContent = team.members.size;
+  // No fans yet: the tag invites viewers in and a pulsing "comment 1/2" sign appears by the player.
+  team.el.hp.querySelector('.team').classList.toggle('empty', !team.members.size);
+  $('#cta' + team.key).hidden = team.members.size > 0;
   team.el.hp.querySelector('.lk').textContent = `❤ ${team.likes}/${settings.likesPerAttack}`;
   team.el.hp.querySelector('.pw').textContent = `⚡ ${team.power}/${settings.powerGoal}`;
   team.el.hp.querySelector('.likebar div').style.width = Math.min(100, team.likes / settings.likesPerAttack * 100) + '%';
   team.el.hp.querySelector('.powbar div').style.width = Math.min(100, team.power / settings.powerGoal * 100) + '%';
-  $('#powHint').textContent = `⚡ ${settings.powerGoal} commands = POWER`;
+  $('#powHint').textContent = `⚡ ${settings.powerGoal} cmds = POWER`;
   $('#likeHint').textContent = `❤ ${settings.likesPerAttack} likes = free hit`;
 }
 function renderBoards(){
@@ -629,20 +698,82 @@ function renderScore(){
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = n => n >= 10000 ? (n / 1000).toFixed(1) + 'k' : String(Math.round(n));
-const short = s => { s = String(s || 'Viewer'); return s.length > 14 ? s.slice(0, 13) + '…' : s; };
+// Viewer names: cut by user-perceived characters (emoji, Thai, Arabic marks stay whole) and wrap in
+// Unicode isolates (FSI…PDI) so a right-to-left name doesn't drag the numbers next to it around.
+const graphemes = typeof Intl !== 'undefined' && Intl.Segmenter
+  ? (seg => s => Array.from(seg.segment(s), x => x.segment))(new Intl.Segmenter(undefined, { granularity:'grapheme' }))
+  : s => Array.from(s);
+const short = (s, max = 14) => {
+  s = String(s || 'Viewer');
+  const g = graphemes(s);
+  if (g.length > max) s = g.slice(0, max - 1).join('') + '…';
+  return '\u2068' + s + '\u2069';
+};
 
 /* ================= text box ================= */
 const msgEl = $('#msg');
-function say(html){ msgEl.style.opacity = 0; setTimeout(() => { msgEl.innerHTML = html; msgEl.style.opacity = 1; }, 60); }
+// The box shows at most two lines: a message with an explicit line break gets one line per part,
+// each cut with "…" if too long, so the second line (usually the move) is never pushed out.
+function say(html){
+  if (html.includes('<br>')) html = html.split('<br>').map(l => `<div class="ln">${l}</div>`).join('');
+  msgEl.style.opacity = 0; setTimeout(() => { msgEl.innerHTML = html; msgEl.style.opacity = 1; }, 60);
+}
 function teamSpan(k, text){ return `<span class="${k === 'R' ? 'hl' : 'hb'}">${esc(text)}</span>`; }
 
 /* ================= toasts ================= */
+// At most two small toasts. A new toast replaces the oldest one, but never a gift thank-you
+// (class "gift"): if only gift thanks are showing, an ordinary toast is dropped instead.
+const TOAST_MAX = 2;
 function toast(text, cls){
-  const box = $('#toasts');
+  const box = $('#toasts'), isGift = /\bgift\b/.test(cls || '');
+  while (box.children.length >= TOAST_MAX){
+    const old = [...box.children].find(t => !t.classList.contains('gift')) || (isGift && box.firstChild);
+    if (!old) return null;
+    old.remove();
+  }
   const t = document.createElement('div'); t.className = 'toast ' + (cls || ''); t.textContent = text;
   box.appendChild(t);
-  while (box.children.length > 2) box.firstChild.remove();
-  setTimeout(() => t.remove(), 2700);
+  t._timer = setTimeout(() => t.remove(), 2700);
+  return t;
+}
+// Joins arriving in a burst share one toast per team: "+12 joined MESSI!".
+const joinBurst = { R:null, B:null };
+function joinToast(nickname, k, verb){
+  const g = joinBurst[k], label = teams[k].label, cls = k === 'R' ? 'r' : 'b';
+  if (verb !== 'switched' && g && g.el.isConnected){
+    g.n++;
+    g.el.textContent = `+${g.n} joined ${label}!`;
+    g.el.style.animation = 'none'; void g.el.offsetWidth; g.el.style.animation = '';
+    clearTimeout(g.el._timer); g.el._timer = setTimeout(() => g.el.remove(), 2700);
+    return;
+  }
+  const el = toast(`${short(nickname)} ${verb === 'switched' ? 'switched to' : verb === 'placed' ? 'was placed on' : 'joined'} ${label}!`, cls);
+  joinBurst[k] = verb !== 'switched' && el ? { el, n:1 } : null;
+}
+// Gift thank-yous: small gifts get a gold-ringed toast; 30+ coins a pill at the top of the
+// pitch with the gift's picture; 100+ coins a full-width ribbon. Shown for 3.5s.
+const thanksQueue = [];
+let thanksShowing = false;
+function giftThanks(a){
+  const total = a.coins * a.repeat, cls = a.team === 'R' ? 'r' : 'b';
+  if (total < 30) return toast(`⭐ Thanks ${short(a.nickname)}! ${fmt(total)} 🪙`, cls + ' gift');
+  const d = document.createElement('div');
+  d.className = 'thx' + (total >= 100 ? ' ribbon' : '');
+  d.innerHTML = `<div class="gi">${giftIcon(a.giftName, a.coins)}</div><div class="tt">
+    <div class="t1">Thank you <b>${esc(short(a.nickname))}</b>!</div>
+    <div class="t2">${esc(short(a.giftName || 'Gift'))}${a.repeat > 1 ? ' ×' + a.repeat : ''} · ${fmt(total)} 🪙 for ${esc(teams[a.team].label)}</div></div>`;
+  thanksQueue.push(d);
+  // a long backlog keeps the newest few (ribbons first) rather than lagging behind the battle
+  while (thanksQueue.length > 4){ const i = thanksQueue.findIndex(x => !x.classList.contains('ribbon')); thanksQueue.splice(i < 0 ? 0 : i, 1); }
+  if (!thanksShowing) nextThanks();
+}
+function nextThanks(){
+  const d = thanksQueue.shift();
+  thanksShowing = !!d; if (!d) return;
+  const ms = thanksQueue.length ? 2200 : 3500;   // shorter while others wait
+  d.style.animationDuration = ms + 'ms';
+  $('#thanks').appendChild(d);
+  setTimeout(() => { d.remove(); nextThanks(); }, ms);
 }
 
 /* ================= sound ================= */
@@ -680,7 +811,7 @@ function joinTeam(user, nickname, k, auto){
   players.set(user, { team:k, nickname });
   teams[k].members.add(user);
   renderTeamMeta(teams.R); renderTeamMeta(teams.B);
-  toast(`${short(nickname)} ${p ? 'switched to' : auto ? 'was placed on' : 'joined'} ${teams[k].label}!`, k === 'R' ? 'r' : 'b');
+  joinToast(nickname, k, p ? 'switched' : auto ? 'placed' : 'joined');
   sfx.join();
   return k;
 }
@@ -720,7 +851,7 @@ setInterval(() => { if (busy && Date.now() - busySince > 15000){ console.warn('q
 function updateSpeedTag(){
   const s = speed(), el = $('#speed');
   el.style.display = queue.length > 2 ? 'block' : 'none';
-  el.textContent = `⏩ x${s.toFixed(1)} · ${queue.length} queued`;
+  el.textContent = `⚡ HYPE x${s.toFixed(1)}`;
 }
 
 /* ================= fx helpers ================= */
@@ -750,7 +881,26 @@ async function projectile(from, to, colors, tier){
   await new Promise(r => setTimeout(r, dur));
 }
 function burstAt(p, color){ const b = addFx('burst', p.x, p.y, { background:`radial-gradient(circle, #fff, ${color} 50%, transparent 70%)` }); setTimeout(() => b.remove(), 600); }
-function popup(p, text, cls){ const d = addFx('dmg ' + (cls || ''), p.x + (Math.random() - .5) * 40, p.y - 30, null, esc(text)); setTimeout(() => d.remove(), 1200); }
+// Damage / heal numbers: spawn above the head of the player at p, stay inside the pitch,
+// and show "CRIT" as a small label above the number.
+function popup(p, text, cls){
+  const mon = [teams.R.el.mon, teams.B.el.mon].map(el => ({ el, c:center(el) }))
+    .sort((a, b) => Math.hypot(a.c.x - p.x, a.c.y - p.y) - Math.hypot(b.c.x - p.x, b.c.y - p.y))[0];
+  const h = mon.el.offsetHeight;
+  const crit = /^CRIT /.test(text), body = crit ? text.slice(5) : text;
+  const d = addFx('dmg ' + (cls || ''), p.x + (Math.random() - .5) * 40, p.y - h * .45 + (Math.random() - .5) * 12, null,
+    (crit ? '<small>CRIT!</small>' : '') + `<span>${esc(body)}</span>`);
+  const w = d.offsetWidth, ht = d.offsetHeight, fw = field.clientWidth;
+  let x = Math.max(w / 2 + 6, Math.min(fw - w / 2 - 6, parseFloat(d.style.left)));
+  const y = Math.max(ht / 2 + 30, parseFloat(d.style.top));
+  // keep clear of the HP boxes: slide sideways (towards the middle of the pitch) past a box
+  for (const box of [teams.R.el.hp, teams.B.el.hp]){
+    const l = box.offsetLeft, r = l + box.offsetWidth, t = box.offsetTop - 14, b = box.offsetTop + box.offsetHeight;
+    if (x + w / 2 > l && x - w / 2 < r && y + ht / 2 > t && y - ht / 2 - 30 < b) x = l > fw / 2 ? l - w / 2 - 6 : r + w / 2 + 6;
+  }
+  d.style.left = x + 'px'; d.style.top = y + 'px';
+  setTimeout(() => d.remove(), 1250);
+}
 function flash(){ const f = $('#flash'); f.style.opacity = .85; setTimeout(() => f.style.opacity = 0, 120); }
 function quake(){ stage.classList.remove('quake'); void stage.offsetWidth; stage.classList.add('quake'); }
 function retrigger(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 500); }
@@ -784,12 +934,14 @@ function pickTierGift(t){
   const withPic = inRange.filter(g => giftImg[g.name.toLowerCase()]).sort((a, b) => a.coins - b.coins)[0];
   return withPic || { name:t.def[0], coins:t.def[1] };
 }
+// short effect names so "effect + damage" fits one line of the narrow right-hand column
+const GUIDE_LABEL = { 'Special move':'Special', 'Power move':'Power', 'ULTIMATE':'ULTRA' };
 function renderGiftGuide(){
   $('#giftGuide').innerHTML = '<h5>GIFTS</h5>' + GIFT_TIERS.map((t, i) => {
     const g = pickTierGift(t);
     return `<div class="grow${i === 3 ? ' t3' : ''}"><div class="gi">${giftIcon(g.name, g.coins)}</div>
-      <div class="gt"><div class="gn"><span>${esc(g.name)}</span><b>${fmt(g.coins)} 🪙</b></div>
-      <div class="ge">${t.effect} · ~${fmt(g.coins * settings.dmgPerCoin)} dmg</div></div></div>`;
+      <div class="gt"><div class="gn"><span>${esc(g.name)}</span><b>${fmt(g.coins)}🪙</b></div>
+      <div class="ge"><span>${GUIDE_LABEL[t.effect] || t.effect}</span><em>~${fmt(g.coins * settings.dmgPerCoin)} dmg</em></div></div></div>`;
   }).join('');
 }
 function setGiftCatalog(list){
@@ -834,7 +986,7 @@ async function doAttack(a){
   if (a.source === 'gift'){
     // Gift line: sender, gift name, count and total coin value, then the move it triggered.
     const total = a.coins * a.repeat;
-    const gname = giftIcon(a.giftName, a.coins) + ' ' + esc(a.giftName || 'Gift') + (a.repeat > 1 ? ` ×${a.repeat}` : '');
+    const gname = giftIcon(a.giftName, a.coins) + ' ' + esc(short(a.giftName || 'Gift')) + (a.repeat > 1 ? ` ×${a.repeat}` : '');
     const from0 = center(att.el.mon);
     const pop = addFx('giftpop', from0.x + (a.team === 'R' ? 0 : -118), from0.y + (a.team === 'R' ? -112 : 12), null, giftIcon(a.giftName, a.coins)); setTimeout(() => pop.remove(), 1400);
     say(`${who} · ${gname} <span class="gold">(${fmt(total)} 🪙)</span><br>${teamSpan(a.team, am.name)} used <b>${move.toUpperCase()}</b>!`);
@@ -866,7 +1018,7 @@ async function doAttack(a){
   renderBoards();
   if (a.source === 'gift'){
     const ring = addFx('star-ring', to.x, to.y); setTimeout(() => ring.remove(), 750);
-    toast(`⭐ Thanks ${short(a.nickname)}! ${fmt(a.coins * a.repeat)} 🪙`, a.team === 'R' ? 'r' : 'b');
+    giftThanks(a);
   }
 
   await wait(160);
@@ -900,8 +1052,7 @@ async function knockout(winner, loser){
   winner.score++;
   const mvp = [...winner.dmg.entries()].sort((a, b) => b[1].dmg - a[1].dmg)[0];
   const mvpText = mvp ? `MVP: ${short(mvp[1].nickname)} · ${fmt(mvp[1].dmg)} dmg` : 'Victory!';
-  $('#bannerBig').textContent = `${winner.label} WINS!`;
-  $('#bannerBig').style.color = winner.key === 'R' ? '#ff6b7b' : '#6bb0ff';
+  renderBanner(winner);
   $('#bannerSub').textContent = '👑 ' + mvpText;
   $('#banner').classList.add('show');
   sfx.win(); flash();
@@ -916,6 +1067,12 @@ async function knockout(winner, loser){
   await wait(1200);
 }
 
+// Knockout banner: the winning team's name over a big gold "WINS!".
+function renderBanner(winner){
+  const n = $('#bannerBig .bname');
+  n.textContent = winner.label;
+  n.style.color = winner.key === 'R' ? '#ff6b7b' : '#6bb0ff';
+}
 function nextRound(){
   round++;
   for (const t of Object.values(teams)){ t.dmg.clear(); t.shield = 0; }
@@ -1190,16 +1347,15 @@ function playNext(){
   ensurePlayer(playCurrent);
   renderMusic();
 }
+// Compact "now playing" strip; hidden while nothing plays and the queue is empty.
 function renderMusic(){
-  $('#music').hidden = !settings.songReq;
   const c = music.current, v = c && c.cands[c.idx];
+  $('#music').hidden = !settings.songReq || (!c && !music.queue.length);
   $('#mArt').innerHTML = v ? `<img src="https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/mqdefault.jpg" alt="" onerror="this.outerHTML='🎵'"><div id="mEq"><i></i><i></i><i></i><i></i></div>` : '🎵';
   $('#mNow').innerHTML = v ? esc(v.title) : 'Comment <b>!req</b> + song title';
-  $('#mBy').textContent = c ? `requested by ${short(c.nickname)}` : '';
+  $('#mBy').textContent = c ? `🎵 requested by ${short(c.nickname)}` : '🎵 up next';
   if (!c) $('#mBar div').style.width = '0';
-  $('#mNext').innerHTML = music.queue.length
-    ? '<h6>UP NEXT</h6>' + music.queue.slice(0, 2).map(x => `<div>${esc(x.cands[0].title)}</div>`).join('') + (music.queue.length > 2 ? `<div>+${music.queue.length - 2} more</div>` : '')
-    : '';
+  $('#mNext').textContent = music.queue.length ? `· ${music.queue.length} more queued` : '';
   $('#mNext').hidden = !music.queue.length;
 }
 // Progress bar, plus a watchdog: the hidden player doesn't always report "ended" or
@@ -1220,8 +1376,10 @@ setInterval(() => {
 
 /* ================= AFK mode ================= */
 let lastActive = Date.now(), afkIdx = 0, afkOn = false;
+// Every second idle line is the "how to join" call-to-action, for viewers who just arrived.
+const joinLine = () => `New here? Comment <span class="k kr">1</span> to join ${teamSpan('R', teams.R.label)} or <span class="k kb">2</span> to join ${teamSpan('B', teams.B.label)}!`;
 const AFK_LINES = [
-  `Comment ${teamSpan('R','1')} to join ${teamSpan('R','RED')} or ${teamSpan('B','2')} to join ${teamSpan('B','BLUE')}!`,
+  joinLine(),
   `Comment <b>A</b> to attack, <b>D</b> to defend, <b>H</b> to heal!`,
   `Every ${settings.powerGoal} team commands charge a <span class="gold">⚡ POWER move</span>!`,
   `Tap the screen ❤ — every ${settings.likesPerAttack} likes is a free attack!`,
@@ -1235,10 +1393,12 @@ setInterval(() => {
   if (busy || queue.length) return;
   if (Date.now() - lastActive > 12000){
     if (!afkOn){ afkOn = true; afkIdx = 0; }
-    AFK_LINES[0] = `Comment ${teamSpan('R','1')} for ${teamSpan('R',teams.R.label)} or ${teamSpan('B','2')} for ${teamSpan('B',teams.B.label)}!`;
+    AFK_LINES[0] = joinLine();
     AFK_LINES[2] = `Every ${settings.powerGoal} team commands charge a <span class="gold">⚡ POWER move</span>!`;
     AFK_LINES[3] = `Tap the screen ❤ — every ${settings.likesPerAttack} likes is a free attack!`;
-    say(AFK_LINES[afkIdx++ % AFK_LINES.length]);
+    // even steps: join call-to-action; odd steps: the other tips in turn
+    const i = afkIdx++;
+    say(i % 2 === 0 ? AFK_LINES[0] : AFK_LINES[1 + ((i - 1) / 2) % (AFK_LINES.length - 1)]);
   }
 }, 4500);
 
