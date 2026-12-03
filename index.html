@@ -1260,11 +1260,11 @@ function handleEvent(e){
 const lastCmd = new Map();
 const pending = { R:{ a:[], d:[], h:[] }, B:{ a:[], d:[], h:[] } };
 function chatCommand(user, nickname, cmd){
+  const k = teamOf(user, nickname), t = teams[k]; // a viewer who has not joined is placed now, even during a knockout
   if (koPending) return 'ignored (KO in progress)';
   const now = Date.now(), last = lastCmd.get(user) || 0;
   if (now - last < settings.cmdCooldown * 1000) return 'cooldown (too soon)'; // per-viewer cooldown stops spam
   lastCmd.set(user, now);
-  const k = teamOf(user, nickname), t = teams[k];
   pending[k][cmd].push({ user, nickname });
   scheduleFlush();
   t.power++;
