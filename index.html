@@ -160,30 +160,31 @@ body.transparent{background:transparent}
 #stage.quake{animation:quake .5s}
 @keyframes quake{20%{transform:var(--scale) translate(-8px,6px)}40%{transform:var(--scale) translate(8px,-6px)}60%{transform:var(--scale) translate(-6px,-4px)}80%{transform:var(--scale) translate(4px,4px)}}
 /* toast feed (joins, shields, heals, small gifts): between BLUE's player and RED's HP box */
-#toasts{position:absolute;left:220px;right:8px;top:154px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none;z-index:2;transition:opacity .2s}
+/* anchored at the bottom, just above RED's HP box: it grows upwards and never reaches the big-moment strip */
+#toasts{position:absolute;left:220px;right:8px;bottom:120px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;pointer-events:none;z-index:2;transition:opacity .2s}
 .toast{font-weight:900;font-size:14px;line-height:20px;color:#fff;padding:1px 10px;border-radius:20px;background:#000b;animation:toast 2.6s forwards;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 6px #0006}
 .toast.r{background:#c81e3ce6}.toast.b{background:#1a5fc8e6}
 .toast.gift{box-shadow:0 0 0 2px var(--gold),0 2px 6px #0006}
 @keyframes toast{0%{opacity:0;transform:translateY(8px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
-/* gift thanks: their own channel, a lower third at the bottom of the pitch (≥30 coins pill,
-   ≥100 coins full-width ribbon), one at a time. At the top it covered BLUE's HP bar and the
-   damage numbers above BLUE's head; down here it only covers legs and RED's meter rows. */
-#thanks{position:absolute;left:0;right:0;bottom:8px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:3;transition:opacity .2s}
-.thx{display:flex;align-items:center;gap:10px;max-width:440px;padding:5px 16px 5px 7px;border-radius:30px;background:linear-gradient(#2a2410f2,#120f06f2);border:3px solid var(--gold);color:#fff;box-shadow:0 0 18px #ffcf3a66,0 6px 14px #000a;
+/* big moments (gift thanks of 30+ coins in #thanks, follow thanks in #follow): ONE queue, one
+   spot: the strip between BLUE's HP box (ends at y 119) and the toasts above RED's HP box
+   (start at y 160), so neither HP box is ever covered. Compact two-line bars, 39px high. */
+#thanks,#follow{position:absolute;left:6px;right:6px;top:120px;height:39px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3;transition:opacity .2s}
+.thx{display:flex;align-items:center;gap:8px;max-width:460px;height:39px;padding:0 16px 0 6px;border-radius:22px;background:linear-gradient(#2a2410f2,#120f06f2);border:2px solid var(--gold);color:#fff;box-shadow:0 0 18px #ffcf3a66,0 6px 14px #000a;
   animation:thx 3.5s cubic-bezier(.2,1.4,.5,1) forwards}
-.thx .gi{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1}
-.thx .gi img{width:36px;height:36px;object-fit:contain;display:block}
+.thx .gi{width:30px;height:30px;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1}
+.thx .gi img{width:30px;height:30px;object-fit:contain;display:block}
 .thx .tt{min-width:0;display:flex;flex-direction:column}
-.thx .t1{font-weight:900;font-size:18px;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thx .t1{font-weight:900;font-size:17px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .thx .t1 b{color:var(--gold)}
-.thx .t2{font-weight:800;font-size:14px;line-height:17px;color:#ffe9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.thx.ribbon{align-self:stretch;max-width:none;margin:0 6px;border-radius:12px;padding:6px 16px 6px 10px;justify-content:center;
+.thx .t2{font-weight:800;font-size:13px;line-height:15px;color:#ffe9a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thx.ribbon{width:100%;max-width:none;border-radius:10px;padding:0 16px 0 10px;justify-content:center;
   background:linear-gradient(90deg,#7a4a00f5,#e0a000f5 30%,#ffcf3af5 50%,#e0a000f5 70%,#7a4a00f5);border-color:#fff3c4;color:var(--ink);box-shadow:0 0 30px #ffcf3a99,0 8px 18px #000b}
-.thx.ribbon .gi,.thx.ribbon .gi img{width:44px;height:44px;font-size:36px}
-.thx.ribbon .t1{font-size:20px;line-height:24px}
+.thx.ribbon .gi,.thx.ribbon .gi img{width:34px;height:34px;font-size:28px}
+.thx.ribbon .t1{font-size:18px}
 .thx.ribbon .t1 b{color:#7a1a00}
 .thx.ribbon .t2{color:#3a2a00}
-@keyframes thx{0%{opacity:0;transform:translateY(18px) scale(.8)}8%{opacity:1;transform:none}88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(10px)}}
+@keyframes thx{0%{opacity:0;transform:scale(.8)}8%{opacity:1;transform:none}88%{opacity:1;transform:none}100%{opacity:0}}
 /* hype tag (many actions queued): top centre of the pitch */
 #speed{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:2;font-weight:900;font-size:15px;line-height:20px;color:var(--gold);background:#0d1028e6;border:2px solid var(--gold);padding:1px 10px;border-radius:14px;display:none;white-space:nowrap}
 /* knockout banner: dark backdrop over the whole pitch, team name over a big gold WINS! */
@@ -192,7 +193,7 @@ body.transparent{background:transparent}
 #banner > *{position:relative;transform:scale(.6);transition:transform .35s cubic-bezier(.2,1.5,.5,1)}
 #banner.show{opacity:1}
 #banner.show > *{transform:none}
-#banner.show ~ #toasts,#banner.show ~ #thanks,#banner.show ~ #speed{opacity:0}
+#banner.show ~ #toasts,#banner.show ~ #thanks,#banner.show ~ #follow,#banner.show ~ #speed{opacity:0}
 #banner .big{display:flex;flex-direction:column;align-items:center;gap:12px;font-family:var(--pixel);line-height:1;max-width:520px}
 #banner .bname{font-size:24px;text-shadow:var(--outline),0 5px 0 #000a;white-space:nowrap}
 #banner .bwins{font-size:32px;color:var(--gold);text-shadow:3px 0 0 var(--ink),-3px 0 0 var(--ink),0 3px 0 var(--ink),0 -3px 0 var(--ink),3px 3px 0 var(--ink),-3px -3px 0 var(--ink),3px -3px 0 var(--ink),-3px 3px 0 var(--ink),0 6px 0 #000a,0 0 24px #ffcf3a88}
@@ -313,20 +314,19 @@ body.desktop #sim{bottom:12px;max-height:calc(100vh - 24px)}
 .pill.cb{background:linear-gradient(#ff8a2a,#e0461a);color:#fff;animation:pillpulse 1s ease-in-out infinite}
 .pill.pr{background:#0d1028;color:var(--gold);border-color:var(--gold);animation:pillpulse 1.2s ease-in-out infinite}
 @keyframes pillpulse{50%{transform:scale(1.08)}}
-/* follow thank-you: a big pink ribbon across the pitch, one at a time */
-#follow{position:absolute;left:6px;right:6px;top:116px;z-index:3;pointer-events:none;display:flex;justify-content:center}
-.fol{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;padding:8px 12px 9px;border-radius:14px;text-align:center;
-  background:linear-gradient(90deg,#8a0f4af5,#ff2d78f5 30%,#ff5fa0f5 50%,#ff2d78f5 70%,#8a0f4af5);border:3px solid #ffd1e6;color:#fff;
+/* follow thank-you: a pink ribbon in the big-moment strip (see #thanks,#follow above) */
+.fol{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:39px;padding:0 12px;border-radius:10px;text-align:center;
+  background:linear-gradient(90deg,#8a0f4af5,#ff2d78f5 30%,#ff5fa0f5 50%,#ff2d78f5 70%,#8a0f4af5);border:2px solid #ffd1e6;color:#fff;
   box-shadow:0 0 30px #ff2d7899,0 8px 18px #000b;animation:fol 3.2s cubic-bezier(.2,1.4,.5,1) forwards}
-.fol .f1{font-weight:900;font-size:20px;line-height:24px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #0006}
-.fol .f2{font-weight:800;font-size:14px;line-height:18px;color:#ffe3f0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@keyframes fol{0%{opacity:0;transform:scale(.6) rotate(-3deg)}10%{opacity:1;transform:scale(1.05)}16%{transform:none}88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px)}}
+.fol .f1{font-weight:900;font-size:17px;line-height:19px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 0 #0006}
+.fol .f2{font-weight:800;font-size:13px;line-height:15px;color:#ffe3f0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes fol{0%{opacity:0;transform:scale(.6)}10%{opacity:1;transform:scale(1.02)}16%{transform:none}88%{opacity:1;transform:none}100%{opacity:0}}
 /* intermission after the KO banner: round top 3, score, countdown to the next round */
 #inter{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity .3s}
 #inter::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 75% at 50% 50%,#05071af0 0%,#05071ad9 60%,#05071ab0 100%)}
 #inter > *{position:relative}
 #inter.show{opacity:1}
-#inter.show ~ #toasts,#inter.show ~ #thanks,#inter.show ~ #speed{opacity:0}
+#inter.show ~ #toasts,#inter.show ~ #thanks,#inter.show ~ #follow,#inter.show ~ #speed{opacity:0}
 #inter .ih{font-family:var(--pixel);font-size:14px;color:var(--gold);text-shadow:2px 2px 0 #000}
 #inter .isc{display:flex;align-items:center;gap:10px;font-family:var(--pixel);font-size:16px;white-space:nowrap;max-width:520px}
 #inter .isc span{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -1025,41 +1025,54 @@ function joinToast(nickname, k, verb){
   const el = toast(t(verb === 'switched' ? 'tSwitch' : verb === 'placed' ? 'tPlaced' : 'tJoin', { name:short(nickname), team:label }), cls);
   joinBurst[k] = verb !== 'switched' && el ? { el, n:1 } : null;
 }
-// Gift thank-yous: small gifts get a gold-ringed toast; 30+ coins a pill at the bottom of the
-// pitch with the gift's picture; 100+ coins a full-width ribbon. One at a time, 3.5s each
-// (shorter while others wait). Every gift is thanked: when too many pills wait, the oldest
-// waiting pill (never a ribbon) becomes a gold toast at once instead of being dropped.
-const thanksQueue = [];
+// Big moments: gift thank-yous of 30+ coins (a pill with the gift's picture; 100+ coins a
+// full-width gold ribbon) and follow thank-yous (pink ribbon) share ONE queue and one spot, the
+// strip between the two HP boxes, so they never cover an HP box or each other. Gifts go into
+// #thanks, follows into #follow (same place). One at a time, 3.5s each (shorter while others
+// wait). Small gifts get a gold-ringed toast. Every gift is thanked: when too many gift pills
+// wait, the oldest waiting pill (never a ribbon) becomes a gold toast at once instead.
+const bigQ = []; // { kind:'gift', el, ribbon } | { kind:'follow', nickname, k, more }
 const THANKS_WAIT_MAX = 4;
-let thanksShowing = false;
+let bigShowing = false;
 function giftThanks(a){
   const total = a.coins * a.repeat, cls = a.team === 'R' ? 'r' : 'b';
   const thankToast = () => toast(t('tGift', { name:short(a.nickname), coins:fmt(total) }), cls + ' gift');
   if (total < 30) return thankToast();
   const d = document.createElement('div');
-  d._asToast = thankToast;
   d.className = 'thx' + (total >= 100 ? ' ribbon' : '');
   d.innerHTML = `<div class="gi">${giftIcon(a.giftName, a.coins)}</div><div class="tt">
     <div class="t1">${t('thxTitle', { name:esc(short(a.nickname)) })}</div>
     <div class="t2">${t('thxSub', { gift:esc(short(a.giftName || 'Gift')) + (a.repeat > 1 ? ' ×' + a.repeat : ''), coins:fmt(total), team:esc(teams[a.team].label) })}</div></div>`;
-  thanksQueue.push(d);
+  bigQ.push({ kind:'gift', el:d, ribbon:total >= 100, asToast:thankToast });
   // a long backlog must not lag behind the battle: the oldest waiting pill is thanked with a
   // toast now (ribbons keep their turn)
-  while (thanksQueue.length > THANKS_WAIT_MAX){
-    const i = thanksQueue.findIndex(x => !x.classList.contains('ribbon'));
+  while (bigQ.filter(x => x.kind === 'gift').length > THANKS_WAIT_MAX){
+    const i = bigQ.findIndex(x => x.kind === 'gift' && !x.ribbon);
     if (i < 0) break;
-    thanksQueue.splice(i, 1)[0]._asToast();
+    bigQ.splice(i, 1)[0].asToast();
   }
-  if (!thanksShowing) nextThanks();
+  if (!bigShowing) nextBig();
 }
-function nextThanks(){
-  const d = thanksQueue.shift();
-  thanksShowing = !!d; if (!d) return;
-  const waiting = thanksQueue.length;              // shorter while others wait, a ribbon at least 1.8s
-  const ms = !waiting ? 3500 : Math.max(d.classList.contains('ribbon') ? 1800 : 1200, 2200 - 250 * (waiting - 1));
+function nextBig(){
+  const it = bigQ.shift();
+  bigShowing = !!it; if (!it) return;
+  const waiting = bigQ.length;
+  let d, ms;
+  if (it.kind === 'gift'){
+    d = it.el;                                      // shorter while others wait, a ribbon at least 1.8s
+    ms = !waiting ? 3500 : Math.max(it.ribbon ? 1800 : 1200, 2200 - 250 * (waiting - 1));
+    $('#thanks').appendChild(d);
+  } else {
+    d = document.createElement('div');
+    d.className = 'fol';
+    const name = short(it.nickname, 14) + (it.more ? ` +${it.more}` : '');
+    d.innerHTML = `<div class="f1">${esc(t('followTitle', { name }))}</div><div class="f2">${esc(t('followSub', { team:teams[it.k].label }))}</div>`;
+    ms = waiting ? 2200 : 3200;
+    $('#follow').appendChild(d);
+    sfx.jingle();
+  }
   d.style.animationDuration = ms + 'ms';
-  $('#thanks').appendChild(d);
-  setTimeout(() => { d.remove(); nextThanks(); }, ms);
+  setTimeout(() => { d.remove(); nextBig(); }, ms);
 }
 
 /* ================= sound ================= */
@@ -1633,36 +1646,21 @@ let lastGreetAt = 0;
 setInterval(greetTick, 500);
 
 /* ================= follow thank-you ================= */
-// "❤️ TERIMA KASIH SUDAH FOLLOW, X!" ribbon + jingle, one at a time; a burst is grouped.
-const followQ = [];
-const followThanked = new Set();
-let followShowing = false;
+// "❤️ TERIMA KASIH SUDAH FOLLOW, X!" ribbon + jingle, in the big-moment queue (see giftThanks).
 // Returns false for a viewer already thanked this session: TikTok sometimes repeats a follow,
 // and TikFinity sends both "social" (follow) and "follow" for one follow. Only the first one
-// gets the ribbon and the free hit.
+// gets the ribbon and the free hit. Follows in a row for one team share a ribbon ("Rizky +2").
+const followThanked = new Set();
 function followThanks(user, nickname, k){
   if (followThanked.has(user)) return false;
   followThanked.add(user);
-  const last = followQ[followQ.length - 1];
-  if (last && last.k === k) last.more++;
+  const last = bigQ[bigQ.length - 1];
+  if (last && last.kind === 'follow' && last.k === k) last.more++;
   else {
-    followQ.push({ nickname, k, more:0 });
-    if (!followShowing) nextFollow();
+    bigQ.push({ kind:'follow', nickname, k, more:0 });
+    if (!bigShowing) nextBig();
   }
   return true;
-}
-function nextFollow(){
-  const f = followQ.shift();
-  followShowing = !!f; if (!f) return;
-  const d = document.createElement('div');
-  d.className = 'fol';
-  const name = short(f.nickname, 14) + (f.more ? ` +${f.more}` : '');
-  d.innerHTML = `<div class="f1">${esc(t('followTitle', { name }))}</div><div class="f2">${esc(t('followSub', { team:teams[f.k].label }))}</div>`;
-  $('#follow').appendChild(d);
-  sfx.jingle();
-  const ms = followQ.length ? 2200 : 3200;
-  d.style.animationDuration = ms + 'ms';
-  setTimeout(() => { d.remove(); nextFollow(); }, ms);
 }
 
 /* ================= intermission ================= */
