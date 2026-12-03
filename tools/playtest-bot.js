@@ -99,7 +99,7 @@ class Audience {
     this.viewers = [];                // present now
     this.everyone = [];
     this.tasks = [];                  // [{ at, run, force }]
-    this.sent = { total: 0, byType: {}, giftsFinal: 0, dropped: 0 };
+    this.sent = { total: 0, byType: {}, giftsFinal: 0, dropped: 0, giftsInBreak: 0, joinsInBreak: 0 };
     this.damage = { R: [], B: [] };   // when each team sent something that hurts the other team
     this.songSeq = 0;
     this.lastReq = new Map();         // viewer key -> { t, sure } of the last song request the game may have taken
@@ -149,7 +149,7 @@ class Audience {
       later: (ms, fn) => A.tasks.push({ at: Date.now() + ms, run: fn, force: true }),
       async say(v, text, intent) {
         const now = Date.now();
-        if (intent === 'joinR' || intent === 'joinB') { A.emit('chat', v, { content: text }); m.setTeam(v.key, intent === 'joinR' ? 'R' : 'B'); return; }
+        if (intent === 'joinR' || intent === 'joinB') { if (A.lastSnap().interShown) A.sent.joinsInBreak++; A.emit('chat', v, { content: text }); m.setTeam(v.key, intent === 'joinR' ? 'R' : 'B'); return; }
         if (!['attack', 'defend', 'heal'].includes(intent)) { A.emit('chat', v, { content: text }); return; }
         const accepted = m.command(v.key, now);
         const wasPlaced = m.placed(v.key);
@@ -168,6 +168,7 @@ class Audience {
         A.emit('gift', v, { gift: { name: g.name, diamondCount: g.coins, type: g.type, image: { urlList: [g.image] } }, repeatCount: g.repeatCount, repeatEnd: g.repeatEnd });
         if (!final) return;
         A.sent.giftsFinal++;
+        if (A.lastSnap().interShown) A.sent.giftsInBreak++; // must land next round and still be thanked
         const team = await A.place(v);
         A.hurt(team, 'gift', Date.now()); A.checker.giftSent(Date.now());
       },
@@ -303,7 +304,7 @@ async function main(opts) {
   // Make sure events flow end to end before the run: a hello comment must reach the
   // ⚙ panel's comment log.
   const model = new Model();
-  let lastSnap = { queueBusy: false, songBy: '', songNext: '' };
+  let lastSnap = { queueBusy: false, songBy: '', songNext: '', interShown: false };
   const audience = new Audience({ bridge, page, checker, model, rng, opts, lastSnap: () => lastSnap });
   await page.keyboard.press('s');
   const hello = { key: 'pt_hello', user: { id: '1', displayId: 'pt_hello', nickname: 'Playtest' } };
@@ -315,6 +316,9 @@ async function main(opts) {
   }
   await page.keyboard.press('s');
   if (!linked) throw new Error('events sent to the bridge never reached the game page');
+  // Every on-screen text must exist in both languages.
+  const missing = await page.evaluate(() => { const d = window.monsterBattle.debug; return d.i18nMissing ? d.i18nMissing() : []; });
+  if (missing.length) checker.violate('i18n-missing', `texts missing in one language: ${missing.join(', ')}`);
 
   // Sampling: snapshot + invariants every 500ms, memory every 10s.
   const cdp = await context.newCDPSession(page);
@@ -387,9 +391,9 @@ async function main(opts) {
     phases: phases.map(p => ({ name: p.name, ms: Math.round(p.ms), size: p.size })),
     result: { violations: checker.violations.length, types: stats.groups.length },
     violations: stats.groups.map(g => ({ type: g.type, count: g.count, screenshots: g.screenshots, examples: g.examples })),
-    stats: { latency: stats.latency, probes: stats.probes, rounds: stats.rounds, songs: stats.songs },
+    stats: { latency: stats.latency, probes: stats.probes, rounds: stats.rounds, songs: stats.songs, engagement: stats.engagement },
     heap,
-    audience: { viewers: audience.everyone.length, events: audience.sent.total, byType: audience.sent.byType, giftsFinal: audience.sent.giftsFinal, dropped: audience.sent.dropped, byPersona },
+    audience: { viewers: audience.everyone.length, events: audience.sent.total, byType: audience.sent.byType, giftsFinal: audience.sent.giftsFinal, dropped: audience.sent.dropped, giftsInBreak: audience.sent.giftsInBreak, joinsInBreak: audience.sent.joinsInBreak, byPersona },
     model: { fans: model.counts, likes: model.likes, unknownPlacements: model.unknown },
     externalRequests: Object.fromEntries(externalRequests),
     bridgeLog: bridgeLog.slice(-30),

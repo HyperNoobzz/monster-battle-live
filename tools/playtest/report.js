@@ -42,6 +42,9 @@ function buildMarkdown(r, dir) {
   for (const [ph, lens] of Object.entries(s.rounds.lengthsSecByPhase)) L.push(`- ${ph}: ${lens.map(x => x + 's').join(', ')}`);
   L.push('');
 
+  const en = s.engagement || {}, au = r.audience;
+  L.push('## Engagement', '', `${en.intermissions || 0} intermission(s); ${au.giftsInBreak || 0} gift(s) and ${au.joinsInBreak || 0} join(s) sent during an intermission (gifts must still be thanked: see gift-accounting); ${en.greetings || 0} greeting(s) shown (${en.greetingsAsToast || 0} as a toast) for ${au.byType.member || 0} arrivals.`, '');
+
   L.push('## Songs', '', `${s.songs.requested} requests (${Object.entries(s.songs.byKind).map(([k, v]) => `${k} ${v}`).join(', ') || 'none'}), ${s.songs.played} became "now playing"${Object.keys(s.songs.playedByKind || {}).length ? ` (${Object.entries(s.songs.playedByKind).map(([k, v]) => `${k} ${v}`).join(', ')})` : ''}. Not-found and too-soon requests never play; a blocked request shows briefly while the game tries each result.`, '');
 
   const h = r.heap;
@@ -74,6 +77,8 @@ function printSummary(r, dir) {
   out.push('', `Playtest: seed ${r.options.seed}, ${Math.round(r.durationMs / 1000)}s, ${r.audience.viewers} viewers, ${r.audience.events} events, ${s.rounds.completed} rounds`);
   out.push(`  A→HP latency (clean): p50 ${ms(s.latency.clean.p50)}  p95 ${ms(s.latency.clean.p95)}  (n=${s.latency.clean.n}; all: p50 ${ms(s.latency.all.p50)} p95 ${ms(s.latency.all.p95)})`);
   out.push(`  probes: ${s.probes.ok} ok / ${s.probes.failed} failed / ${s.probes.skipped} skipped;  songs: ${s.songs.played}/${s.songs.requested} played`);
+  const en = s.engagement || {};
+  out.push(`  intermissions: ${en.intermissions || 0} (gifts during them: ${r.audience.giftsInBreak || 0}, joins: ${r.audience.joinsInBreak || 0});  greetings: ${en.greetings || 0} for ${r.audience.byType.member || 0} arrivals`);
   if (r.heap && r.heap.baseline) out.push(`  heap: ${mb(r.heap.baseline.JSHeapUsedSize)} → ${mb(r.heap.end.JSHeapUsedSize)} (peak ${mb(r.heap.peak.JSHeapUsedSize)}), DOM nodes ${r.heap.baseline.Nodes} → ${r.heap.end.Nodes}`);
   if (!r.violations.length) out.push('  ✔ no violations');
   else {

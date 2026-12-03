@@ -7,7 +7,7 @@ const SEL = {
   scoreR: '#scoreR',
   scoreB: '#scoreB',
   scoreboard: '#scoreboard',
-  round: '#roundTag',
+  round: '#roundTag',        // "RONDE 2 · 1:12" (Indonesian) or "ROUND 2 · 1:12": round word, then the number
   hpBox: { R: '#hpR', B: '#hpB' },
   hpNum: '.hpnum',          // "hp/max", inside the HP box
   shield: '.sh',            // "🛡 n" or empty
@@ -20,6 +20,9 @@ const SEL = {
   thanks: '#thanks',        // gift thank-yous of 30+ coins (pill / ribbon), one at a time
   fx: '#fx',
   banner: '#banner',
+  inter: '#inter',          // intermission after the KO banner (round top 3, countdown)
+  follow: '#follow',        // follow thank-you ribbon
+  leaderboard: '#paneTop',  // "TOP HARI INI" / "TOP TODAY" card (takes turns with "more ways")
   speed: '#speed',
   songNow: '#mNow',
   songBy: '#mBy',
@@ -118,13 +121,23 @@ function installProbe(SEL) {
     const s = [text(SEL.scoreR), text(SEL.scoreB)].join('|');
     if (s !== lastScore) { lastScore = s; push({ kind: 'score', R: text(SEL.scoreR), B: text(SEL.scoreB) }); }
   });
-  const banner = q(SEL.banner); let lastShown = null;
-  watch(banner, () => {
-    const shown = !!banner && banner.classList.contains('show');
-    if (shown !== lastShown) { lastShown = shown; push({ kind: 'banner', shown, text: banner.textContent }); }
-  }, { attributes: true, attributeFilter: ['class'] });
+  for (const [kind, sel] of [['banner', SEL.banner], ['inter', SEL.inter]]) {
+    const el = q(sel); let lastShown = null;
+    watch(el, () => {
+      const shown = !!el && el.classList.contains('show');
+      if (shown !== lastShown) { lastShown = shown; push({ kind, shown, text: el ? el.textContent : '' }); }
+    }, { attributes: true, attributeFilter: ['class'] });
+  }
+  // Toasts: gift thank-yous carry the class "gift", greetings the class "greet" (with a data-gid).
   const toasts = q(SEL.toasts);
-  if (toasts) new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => push({ kind: 'toast', text: n.textContent })))).observe(toasts, { childList: true });
+  if (toasts) new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => {
+    push({ kind: 'toast', text: n.textContent, gift: n.classList.contains('gift') });
+    if (n.dataset && n.dataset.gid) push({ kind: 'greet', gid: n.dataset.gid, where: 'toast', text: n.textContent });
+  }))).observe(toasts, { childList: true });
+  // Greetings in the message bar: <span class="greet" data-gid="n">.
+  const msg = q(SEL.msg); let lastGid = null;
+  if (msg) new MutationObserver(() => { const g = msg.querySelector('.greet[data-gid]'); const id = g && g.dataset.gid;
+    if (id && id !== lastGid) { lastGid = id; push({ kind: 'greet', gid: id, where: 'msg', text: g.textContent }); } }).observe(msg, { childList: true, subtree: true });
   // Gifts of 30+ coins are thanked in their own channel (#thanks), not with a toast.
   const thanks = q(SEL.thanks);
   if (thanks) new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => push({ kind: 'thanks', text: n.textContent })))).observe(thanks, { childList: true });
@@ -142,7 +155,7 @@ function installLowHp([SEL, frac]) {
   if (!dbg || !(frac < 1) || window.__botLowHp) return false;
   window.__botLowHp = true;
   const trim = () => { const s = dbg.state(); for (const k of ['R', 'B']) if (s.hp[k] > 0 && s.hp[k] === s.maxHp[k]) dbg.setHp(k, Math.max(1, Math.round(s.maxHp[k] * frac))); };
-  const el = document.querySelector(SEL.round), num = () => (/ROUND\s+(\d+)/i.exec(el.textContent) || [])[1]; // the tag also shows the clock
+  const el = document.querySelector(SEL.round), num = () => (/^\s*\S+\s+(\d+)/.exec(el.textContent) || [])[1]; // "<round word> <n> · clock", any language
   let last = num();
   new MutationObserver(() => { const r = num(); if (r !== last) { last = r; trim(); } }).observe(el, { childList: true, subtree: true, characterData: true });
   trim();
@@ -157,7 +170,7 @@ function snapshot(SEL) {
     const box = q(SEL.hpBox[k]);
     return { hp: text(SEL.hpNum, box), sh: text(SEL.shield, box), team: text(SEL.team, box), likes: text(SEL.likes, box), power: text(SEL.power, box) };
   };
-  const banner = q(SEL.banner);
+  const banner = q(SEL.banner), inter = q(SEL.inter);
   const speed = q(SEL.speed);
   const stage = q(SEL.stage);
   return {
@@ -165,6 +178,10 @@ function snapshot(SEL) {
     R: team('R'), B: team('B'),
     scoreR: text(SEL.scoreR), scoreB: text(SEL.scoreB), round: text(SEL.round),
     bannerShown: !!banner && (banner.classList.contains('show') || Number(getComputedStyle(banner).opacity) > 0.5),
+    // the intermission follows the banner: the winner already has the point, the round number changes after it
+    interShown: !!inter && (inter.classList.contains('show') || Number(getComputedStyle(inter).opacity) > 0.5),
+    leaderboard: text(SEL.leaderboard),
+    lang: window.monsterBattle && window.monsterBattle.debug.lang ? window.monsterBattle.debug.lang() : null,
     fxCount: q(SEL.fx) ? q(SEL.fx).children.length : 0,
     toastCount: q(SEL.toasts) ? q(SEL.toasts).children.length : 0,
     queueBusy: !!speed && getComputedStyle(speed).display !== 'none',

@@ -63,12 +63,16 @@ local `playwright` if there is one, otherwise the global install (`npm root -g`)
 | `xss` | `window.__pwned` set, or an injected element is in the DOM |
 | `hp-text` | HP is not `hp/max`, or hp > max |
 | `bad-text` | `NaN`, `undefined`, `null`, `[object`, `Infinity` visible on the stage or in the comment log |
-| `score-round` | wins R + B ≠ round − 1 (outside the KO banner) |
+| `i18n-missing` | A text key exists in only one of the game's languages (checked once at the start) |
+| `i18n-english` | English game text (e.g. "joined", "ROUND 2", "Thank you") on the stage while the game is in Indonesian |
+| `score-round` | wins R + B ≠ round − 1 (outside the KO banner and the intermission) |
 | `fans-mismatch`, `likes-mismatch` | Fan counts / like counters differ from the bot's model for over 1.2s |
 | `placement-missing` | A viewer acted without joining but no team got a new fan |
-| `attack-no-effect` | An accepted `A` did not lower the opponent's HP or shield within 1.5s (not judged around knockouts, round changes, or when a heal lands at the same moment) |
+| `attack-no-effect` | An accepted `A` did not lower the opponent's HP or shield within 1.5s (not judged around knockouts, the banner and intermission, round changes, or when a heal lands at the same moment) |
 | `round-stuck` | No HP or round change for 60s while viewers attack |
-| `banner-stuck` | KO banner visible for more than 8s |
+| `banner-stuck`, `inter-stuck` | KO banner visible for more than 8s / the intermission after it for more than 9s |
+| `greet-rate` | Two greetings ("👋 Halo …", message bar or toast) less than 3.9s apart |
+| `lb-cpu` | The session leaderboard ("TOP HARI INI") shows the CPU |
 | `ko-revived` | A player at 0 HP got HP back without a new round |
 | `wrong-winner`, `win-without-ko` | The team knocked out first got the win / a win without a 0 HP |
 | `round-jump` | Round number skipped |
@@ -77,7 +81,7 @@ local `playwright` if there is one, otherwise the global install (`npm root -g`)
 | `song-stuck`, `blocked-song-lingers` | A song stayed on "now playing" longer than its length + 6s (blocked: 4s; with `--player stuck` blocked videos play like any other, since that player reports no errors) |
 | `song-should-not-play` | A too-soon or not-found request showed in "now playing" / "up next" |
 | `song-never-played` | An accepted request never played (checked after the drain) |
-| `gift-accounting` | Gift thank-yous ("Thanks" toasts under 30 coins plus "Thank you" pills/ribbons in `#thanks`) ≠ gifts sent (streaks count once) |
+| `gift-accounting` | Gift thank-yous (toasts with class `gift` under 30 coins plus pills/ribbons in `#thanks`, any language) ≠ gifts sent (streaks count once). Gifts sent during the intermission land next round and must be thanked too; the report counts them |
 | `heap-growth`, `dom-growth` | JS heap grew > 30MB or DOM nodes > 3000 between start and end (after GC) |
 
 Limits are in `LIMITS` at the top of `tools/playtest/checks.js`.

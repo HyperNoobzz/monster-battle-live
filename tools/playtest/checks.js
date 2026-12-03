@@ -7,6 +7,8 @@ const LIMITS = {
   toastChildren: 6,
   attackReactMs: 1500,      // an accepted A must move the opponent's HP or shield within this
   bannerMaxMs: 8000,
+  interMaxMs: 9000,         // the intermission after the banner lasts about 5s
+  greetGapMs: 3900,         // greetings ("👋 Halo …") at most one per 4s (bar and toasts together)
   stuckRoundMs: 60000,      // no HP/round change for this long while viewers attack
   songStartMs: 5000,        // a request on an idle player is playing within this
   songSlackMs: 6000,        // a song may stay on "now playing" for its length plus this
@@ -16,12 +18,15 @@ const LIMITS = {
   examplesPerType: 8,
 };
 const BAD_WORDS = /NaN|undefined|null|\[object |Infinity/; // case-sensitive; the bot never sends these words
+// English the game shows only in English mode: seen on the stage in Indonesian mode = an
+// untranslated string. (Gift names, move names, song titles and the bot's viewer names never contain these.)
+const ENGLISH_LEFTOVERS = /\b(joined|switched to|was placed|used [A-Z]|wins round|WINS!|is knocked out|ROUND \d|OVERTIME|Thank you|Thanks |defended|healed|No hits yet|requested by|more queued|MORE WAYS|TOP TODAY|Comment |New here|Next round)/;
 
 const parseHp = s => { const m = /^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(s || ''); return m ? { hp: +m[1], max: +m[2] } : null; };
 const parseShield = s => { const m = /(\d+)/.exec(s || ''); return m ? +m[1] : 0; };
 const parseFans = s => { const m = /(\d+)\s*fans/i.exec(s || '') || /(\d+)/.exec(s || ''); return m ? +m[1] : null; };
 const parseRatio = s => { const m = /(\d+)\s*\/\s*(\d+)/.exec(s || ''); return m ? { n: +m[1], of: +m[2] } : null; };
-const parseRound = s => { const m = /ROUND\s+(\d+)/i.exec(s || ''); return m ? +m[1] : null; };
+const parseRound = s => { const m = /^\s*[^\d\s]+\s+(\d+)/.exec(s || ''); return m ? +m[1] : null; }; // "RONDE 2 · 1:12" / "ROUND 2 · 1:12"
 const parseInt0 = s => { const m = /(\d+)/.exec(s || ''); return m ? +m[1] : null; };
 const other = k => (k === 'R' ? 'B' : 'R');
 const TOKEN = /\[r(\d+)\]/;
@@ -37,7 +42,9 @@ class Checker {
     this.episodes = new Map();          // condition key -> since (ms) for "must hold within X" checks
     this.hp = { R: [], B: [] };         // [{ t, hp, max, sh }]
     this.rounds = [{ t: startedAt, round: 1, phase: phase() }];
-    this.banner = { shownAt: null, flagged: false, intervals: [] }; // intervals: [{ from, to }]
+    this.banner = { shownAt: null, flagged: false, intervals: [] }; // intervals: [{ from, to }] (banner and intermission)
+    this.inter = { shownAt: null, flagged: false, count: 0 };
+    this.greets = [];                   // [{ t, where, text }] greetings shown (message bar or toast)
     this.firstZero = null;              // team whose HP first hit 0 this round
     this.revives = [];                  // times a knocked-out player got HP back (see ko-revived)
     this.lastProgress = startedAt;
@@ -84,8 +91,9 @@ class Checker {
       if (e.kind === 'hp') this.onHp(e);
       else if (e.kind === 'round') this.onRound(e);
       else if (e.kind === 'score') this.onScore(e);
-      else if (e.kind === 'banner') this.onBanner(e);
-      else if (e.kind === 'toast') this.toasts.push({ t: e.t, text: e.text });
+      else if (e.kind === 'banner' || e.kind === 'inter') this.onBanner(e);
+      else if (e.kind === 'greet') this.onGreet(e);
+      else if (e.kind === 'toast') this.toasts.push({ t: e.t, text: e.text, gift: !!e.gift });
       else if (e.kind === 'thanks') this.thanks.push({ t: e.t, text: e.text });
       else if (e.kind === 'song') this.onSong(e);
     }
@@ -127,11 +135,20 @@ class Checker {
       else if (fz.team === k) this.violate('wrong-winner', `${k} was knocked out first (${new Date(fz.t).toISOString().slice(11, 23)}) but ${k} got the win`);
     }
   }
+  // The KO banner and the intermission after it: each must go away in time; attacks sent
+  // while either shows are not judged (comment attacks are ignored until the next round).
   onBanner(e) {
-    const b = this.banner;
-    if (e.shown) { b.shownAt = e.t; b.flagged = false; b.intervals.push({ from: e.t, to: Infinity }); }
-    else { b.shownAt = null; const last = b.intervals[b.intervals.length - 1]; if (last && last.to === Infinity) last.to = e.t; }
+    const b = this.banner, st = e.kind === 'inter' ? this.inter : b;
+    if (e.shown) { st.shownAt = e.t; st.flagged = false; if (e.kind === 'inter') st.count++; b.intervals.push({ from: e.t, to: Infinity, kind: e.kind }); }
+    else { st.shownAt = null; const last = [...b.intervals].reverse().find(i => i.kind === e.kind); if (last && last.to === Infinity) last.to = e.t; }
     if (b.intervals.length > 200) b.intervals.splice(0, 100);
+  }
+  // Greetings are rate-limited: at most one every 4s, wherever they show.
+  onGreet(e) {
+    const prev = this.greets[this.greets.length - 1];
+    this.greets.push({ t: e.t, where: e.where, text: e.text });
+    if (this.greets.length > 500) this.greets.splice(0, 250);
+    if (prev && e.t - prev.t < LIMITS.greetGapMs) this.violate('greet-rate', `greetings ${e.t - prev.t}ms apart: "${prev.text.slice(0, 50)}" then "${(e.text || '').slice(0, 50)}"`);
   }
   onSong(e) {
     const now = (e.now || '').trim(), m = TOKEN.exec(now);
@@ -177,7 +194,7 @@ class Checker {
     });
 
     const round = parseRound(s.round), wins = (parseInt0(s.scoreR) || 0) + (parseInt0(s.scoreB) || 0);
-    this.episode('score', !s.bannerShown && round != null && wins !== round - 1, 600,
+    this.episode('score', !s.bannerShown && !s.interShown && round != null && wins !== round - 1, 600,
       () => this.violate('score-round', `wins ${s.scoreR}+${s.scoreB}=${wins} but ${s.round} (expected wins = round-1)`));
 
     // Fans per team vs the bot's model (only while every placement is known).
@@ -201,6 +218,16 @@ class Checker {
       this.banner.flagged = true;
       this.violate('banner-stuck', `KO banner showing for ${now - this.banner.shownAt}ms`);
     }
+    if (this.inter.shownAt && !this.inter.flagged && now - this.inter.shownAt > LIMITS.interMaxMs) {
+      this.inter.flagged = true;
+      this.violate('inter-stuck', `intermission showing for ${now - this.inter.shownAt}ms`);
+    }
+    // The session leaderboard counts viewers only, never the CPU opponent.
+    this.episode('lb-cpu', /CPU|🤖/.test(s.leaderboard || ''), 0, () => this.violate('lb-cpu', `leaderboard shows the CPU: ${(s.leaderboard || '').slice(0, 80)}`));
+    // Indonesian mode: no English left on the stage.
+    const eng = s.lang === 'id' && ENGLISH_LEFTOVERS.exec(s.stageText);
+    this.episode('i18n', !!eng, 0, () => { const i = s.stageText.indexOf(eng[0]);
+      this.violate('i18n-english', `English "${eng[0]}" on the Indonesian screen: …${s.stageText.slice(Math.max(0, i - 50), i + 40).replace(/\s+/g, ' ')}…`); });
 
     const attacking = now - this.lastAttackSent < 10000;
     if (attacking && now - this.lastProgress > LIMITS.stuckRoundMs) {
@@ -289,7 +316,7 @@ class Checker {
   }
   // Gift thank-yous seen so far: gold toasts (< 30 coins) plus pills / ribbons in #thanks.
   thankCount() {
-    const toasts = this.toasts.filter(t => /Thanks/.test(t.text)).length, pills = this.thanks.filter(t => /Thank you/.test(t.text)).length;
+    const toasts = this.toasts.filter(t => t.gift).length, pills = this.thanks.length; // any language
     return { toasts, pills, total: toasts + pills };
   }
   summary() {
@@ -302,6 +329,7 @@ class Checker {
     }
     return {
       latency: { clean: stats(this.latency.clean), all: stats(this.latency.all) },
+      engagement: { intermissions: this.inter.count, greetings: this.greets.length, greetingsAsToast: this.greets.filter(g => g.where === 'toast').length },
       probes: this.probeStats,
       rounds: { completed: this.rounds.length - 1, lengthsSecByPhase: roundLengths },
       songs: {
