@@ -177,7 +177,7 @@ Turn on **Show TikTok screen zones** in ⚙ to see the covered areas while setti
    npm install
    node bridge.js YOUR_TIKTOK_USERNAME
    ```
-   Then open `http://localhost:8080/`. The bridge serves the game and relays comments, gifts, likes, shares and song searches. Song requests need this `http://localhost:8080/` address. Only the game page (opened from disk or from `localhost` / `127.0.0.1`) may connect to the bridge; other websites are refused.
+   Then open `http://localhost:8080/`. The bridge serves the game (and its `fonts/`) and relays comments, gifts, likes, shares and song searches. Song requests need this `http://localhost:8080/` address. Only the game page (opened from disk or from `localhost` / `127.0.0.1`) may connect to the bridge; other websites are refused.
 3. In OBS or TikTok LIVE Studio, add a Browser Source with `http://localhost:8080/?clean` at 1080×1920 (`?clean` hides the ⚙ button; press **S** in the page to open the panel).
 
 ## Development
@@ -192,6 +192,7 @@ npm run dist:mac     # macOS .app in dist/ (on a Mac)
 | Path | What it is |
 |---|---|
 | `index.html` | The whole game: layout, characters (drawn in code), battle logic, gift guide, song player, simulator |
+| `fonts/` | Press Start 2P and Nunito (Latin + Latin Extended, woff2) with their SIL Open Font License files; the game needs no font download. The web version must keep `fonts/` next to `index.html` |
 | `bridge/bridge.js` | Local server: serves the game over HTTP, connects to TikTok LIVE, searches YouTube |
 | `desktop/` | Electron app (window, menu, preload) |
 | `.github/workflows/build-apps.yml` | Builds the Windows and Mac apps and publishes a release on every push to `main` |

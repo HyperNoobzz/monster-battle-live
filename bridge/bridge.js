@@ -52,8 +52,20 @@ function youtubeSearch(q) {
 
 function createBridge({ port = 8080, log = console.log, onStatus = () => {}, appDir = path.join(__dirname, '..'), search = youtubeSearch } = {}) {
   const indexFile = path.join(appDir, 'index.html');
+  const fontDir = path.join(appDir, 'fonts');
   const server = http.createServer((req, res) => {
     const url = (req.url || '/').split('?')[0];
+    // The game's own fonts: /fonts/<name>.woff2 only. The name is matched strictly (no slashes,
+    // dots or %-escapes), so nothing outside the fonts folder can be reached.
+    const font = /^\/fonts\/([A-Za-z0-9_-]{1,80})\.woff2$/.exec(url);
+    if (font) {
+      if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+      return fs.readFile(path.join(fontDir, font[1] + '.woff2'), (err, buf) => {
+        if (err) { res.writeHead(404); return res.end(); }
+        res.writeHead(200, { 'Content-Type': 'font/woff2', 'Content-Length': buf.length, 'Cache-Control': 'max-age=86400', 'X-Content-Type-Options': 'nosniff' });
+        res.end(req.method === 'HEAD' ? undefined : buf);
+      });
+    }
     if (url !== '/' && url !== '/index.html') { res.writeHead(404); return res.end(); }
     fs.readFile(indexFile, (err, buf) => {
       if (err) { res.writeHead(404); return res.end('index.html not found'); }

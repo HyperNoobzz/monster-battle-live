@@ -27,6 +27,7 @@
     "productName": "Monster Battle Live",
     "files": [
       "index.html",
+      "fonts/**",
       "bridge/bridge.js",
       "desktop/**/*",
       "package.json"
