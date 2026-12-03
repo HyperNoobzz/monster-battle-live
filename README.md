@@ -36,17 +36,27 @@ These links always point to the newest version. All versions are on the [Release
 |---|---|
 | `1` · `ronaldo` · `cr7` · `red` · `merah` | Join team **RONALDO** |
 | `2` · `messi` · `lm10` · `blue` · `biru` | Join team **MESSI** |
-| `A` · `attack` · `serang` | Kick the ball at the other player (~1.2% of their max HP per comment) |
-| `D` · `defend` · `tahan` | Add a shield 🛡 to your player (1.5% of max HP each, up to 30%) |
+| `A` · `attack` · `serang` | Kick the ball at the other player (see *Balance* below: a KO takes about 15 hits with 1–2 players) |
+| `D` · `defend` · `tahan` | Add a shield 🛡 to your player (0.8% of max HP; halved for each repeat by the same viewer within 10 s; at most 25%) |
 | `H` · `heal` · `sembuh` | Restore 0.8% of your player's max HP |
 | `!req <song title>` | Request a song (also `!lagu`, `!song`, `!request`) |
 
 - Viewers who attack, like or gift without joining are placed on the smaller team. Commenting `1` or `2` again switches teams.
 - Each viewer can use a command once every 2 seconds (adjustable). Comments that arrive together become one team volley.
 - Comment attacks land immediately, about 0.25 s after the comment reaches the game, even while gift animations are playing.
-- Every **30** commands from a team charge a **⚡ POWER move** (8% of the enemy's max HP).
-- Every **100 likes** per team = a free attack. A **follow** = a free attack. A **share** heals 4% (once per viewer per 30 s).
-- Critical hits deal ×2. A knockout wins the round, crowns the team's top damage dealer as **👑 MVP**, and both players come back stronger next round.
+- Every **30** commands from a team charge a **⚡ POWER move** (10% of the enemy's max HP).
+- Every **100 likes** per team = a free attack (3%). A **follow** = a free attack (6%). A **share** heals 4% (once per viewer per 30 s, at most 2 share heals waiting per team).
+- Critical hits deal ×2. A knockout wins the round, crowns the team's top damage dealer as **👑 MVP**, and both players come back with a higher level next round.
+- Nothing lands during a knockout: attacks still in the air replay next round, and heals, shields and POWER wait.
+
+### Balance, round clock and CPU
+
+Built for small LIVEs (0–10 viewers): a round should end in about 60–90 seconds whatever the audience.
+
+- **Everything is a share of max HP**, so every round plays the same; the level and HP number grow only for show (+25% per level). Each page load starts a new session at round 1, 0–0.
+- **Hits to KO** are set at the start of each round from the viewers who did anything in the last 2 minutes: 14 comment hits per active player on the bigger team, from 15 to 120 (1 v 1 ≈ 15, 2 v 2 ≈ 28, 5 v 5 ≈ 70). A crowd that arrives mid-round raises it. With each viewer commenting every 4–8 s, rounds took 62–93 s (1 viewer), 60–89 s (1 v 1), 70–83 s (2 on one team) and 48–76 s (5 v 5) in simulation.
+- **Round clock** in the scoreboard (`ROUND 2 · 1:12`, 90 s by default). At 0 it shows **OVERTIME** and all damage is ×2 until a knockout. It pauses while nobody is on a team.
+- **🤖 CPU opponent:** after 10 s without a comment, gift, like, share or follow, the CPU plays both sides gently (a light hit every 2–4 s, sometimes a shield or a breather), so rounds still end every 2–3 minutes. If only one team has active viewers, the CPU plays the other team (about one hit every 3 s, never critical, never POWER) so a lone viewer has an opponent. When both teams have active viewers, the CPU stops. CPU lines are tagged 🤖 CPU and its damage never counts for MVP. Turn it off with **CPU opponent when quiet** in ⚙.
 
 ### Gifts
 
@@ -59,16 +69,17 @@ A gift makes the sender's player attack right away. Bigger gifts trigger bigger 
 | 30–99 coins | Power move (screen shake) | Doughnut |
 | 100+ coins | ULTIMATE (flash + shake) | Confetti |
 
-Damage is coins × *Support damage per coin* (default 8). The sender's name shows in gold with the gift's picture, count and total coins, and their damage counts toward MVP. Gift combos (for example Rose ×5) are counted once, when the combo ends.
+Gift damage is a share of the other player's max HP: 1 coin 3%, 5 coins 8%, 30 coins 20%, 100+ coins 40% (in between, it scales smoothly), times the combo count, at most 60% per gift. *Gift strength* in ⚙ multiplies it (default 1.0). The sender's name shows in gold with the gift's picture, count and total coins, and their damage counts toward MVP. Gift combos (for example Rose ×5) are counted once, when the combo ends.
 
-The **Gifts** card shows each gift's picture, coins, effect and approximate damage. The pictures are TikTok's own gift images: each one is learned the first time someone sends that gift, and remembered on that computer. Until then an emoji stands in (🌹 💗 🍩 🎉). Turn the card off with **Show gift guide on screen** in ⚙.
+The **Gifts** card shows each gift's picture, coins, effect and damage (for example `−40% HP`). The pictures are TikTok's own gift images: each one is learned the first time someone sends that gift, and remembered on that computer. Until then an emoji stands in (🌹 💗 🍩 🎉). Turn the card off with **Show gift guide on screen** in ⚙.
 
 ### Song requests (`!req`)
 
 The game searches YouTube for the title and plays **the audio only**. The **Now playing** card shows the cover, title, who requested it, a progress bar and the next songs.
 
 - One request per viewer every 30 s, at most 2 waiting per viewer, 15 in the queue.
-- Videos shorter than 30 s or longer than 10 min are skipped. If a video can't be played outside YouTube, the next search result is tried.
+- Videos shorter than 30 s or longer than 10 min are skipped. If a video can't be played outside YouTube, or keeps buffering for 20 s, the next search result is tried.
+- If YouTube's player can't be loaded, the game keeps retrying (2 s, 4 s, 8 s … up to 1 min) and plays the waiting songs once it loads.
 - ⚙ panel: **Skip song**, **Pause / play**, **Clear queue**, **Music volume**, **Allow !req song requests**.
 - The YouTube player runs hidden in the background. YouTube's terms ask for its player to be visible, so YouTube could stop playback in this mode at some point.
 
@@ -80,7 +91,8 @@ The game searches YouTube for the title and plays **the audio only**. The **Now 
 Type your TikTok username in ⚙ and press **Go live**. The game connects to the LIVE of that account, whichever device the LIVE runs on. Viewers only see the game if the game window is what you broadcast (for example a Window Capture in TikTok LIVE Studio).
 
 - `WAITING FOR LIVE`: the account isn't live yet. The game checks every 10 seconds and connects by itself.
-- Each attempt is limited to 25 seconds; the status line shows the attempt number and any error.
+- Each attempt is limited to 25 seconds; the status line shows the attempt number and any error. An attempt that answers after that, or after **Stop**, is closed and ignored.
+- `LIVE ENDED` stays on screen after a LIVE ends while the game keeps checking for the next one.
 
 ### Using TikFinity instead
 If you run **TikFinity Desktop** on the same computer, open ⚙ and press **Use TikFinity**. The game reads TikFinity's local event feed (`ws://localhost:21213/`). The header shows `LIVE · TIKFINITY` once the first comment, like or gift arrives. Press **Stop using TikFinity** to switch back.
@@ -101,11 +113,13 @@ The **Window** menu has *Always on top*, *Full screen* (F11) and sizes up to 108
 | Setting | Default | What it does |
 |---|---|---|
 | RED / BLUE player name | RONALDO / MESSI | Names shown everywhere on screen |
-| Base HP | 1000 | Player HP in round 1 (grows ×1.3 per round). Lower it for small audiences so rounds finish faster |
-| Support damage per coin | 8 | Gift damage per coin |
+| Base HP | 1000 | HP number in round 1 (+25% per level; for show only, since all damage is a % of max HP) |
+| Gift strength | 1.0 | Multiplies gift damage (0.1–5) |
 | Likes per free attack | 100 | |
 | Commands per POWER move | 30 | |
 | Comment cooldown (sec) | 2 | How often one viewer can use A / D / H |
+| Round time (sec) | 90 | Round clock; OVERTIME (damage ×2) after it. 0 turns the clock off |
+| CPU opponent when quiet | on | 🤖 CPU plays when the LIVE is quiet or one team has nobody active |
 | Show gift guide on screen | on | The Gifts card |
 | Show TikTok screen zones | off | Setup helper: marks where TikTok's own UI covers the stream on phones |
 | Allow !req song requests | on | |
@@ -134,7 +148,7 @@ The 9:16 screen is laid out around TikTok's phone view, where TikTok draws its o
    npm install
    node bridge.js YOUR_TIKTOK_USERNAME
    ```
-   Then open `http://localhost:8080/`. The bridge serves the game and relays comments, gifts, likes, shares and song searches. Song requests need this `http://localhost:8080/` address.
+   Then open `http://localhost:8080/`. The bridge serves the game and relays comments, gifts, likes, shares and song searches. Song requests need this `http://localhost:8080/` address. Only the game page (opened from disk or from `localhost` / `127.0.0.1`) may connect to the bridge; other websites are refused.
 3. In OBS or TikTok LIVE Studio, add a Browser Source with `http://localhost:8080/?clean` at 1080×1920 (`?clean` hides the ⚙ button).
 
 ## Development
