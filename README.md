@@ -42,9 +42,9 @@ These links always point to the newest version. All versions are on the [Release
 |---|---|
 | `1` · `ronaldo` · `cr7` · `red` · `merah` | Join team **RONALDO** |
 | `2` · `messi` · `lm10` · `blue` · `biru` | Join team **MESSI** |
-| `A` · `attack` · `serang` · `tendang` · `tendangan` · `kick` | Kick the ball at the other player (see *Balance* below: a KO takes about 15 hits with 1–2 players) |
-| `D` · `defend` · `tahan` · `perisai` | Add a shield 🛡 to your player (0.8 × one comment hit, e.g. 5.3% of max HP in a 1 v 1; halved for each repeat by the same viewer within 10 s; at most 25%) |
-| `H` · `heal` · `sembuh` · `pulih` · `pulihkan` | Restore 0.6 × one comment hit of your player's HP (4% of max HP in a 1 v 1) |
+| `A` · `attack` · `serang` · `tendang` · `tendangan` · `kick` | Kick the ball at the other player (see *Balance* below: a KO takes 11 hits with one player per team) |
+| `D` · `defend` · `tahan` · `perisai` | Add a shield 🛡 to your player (0.8 × one comment hit, e.g. 7.3% of max HP in a 1 v 1; halved for each repeat by the same viewer within 10 s; at most 25%) |
+| `H` · `heal` · `sembuh` · `pulih` · `pulihkan` | Restore 0.6 × one comment hit of your player's HP (5.5% of max HP in a 1 v 1) |
 | `!req <song title>` | Request a song (also `!lagu`, `!song`, `!request`) |
 
 - Viewers who attack, like or gift without joining are placed on the smaller team. Commenting `1` or `2` again switches teams.
@@ -62,7 +62,7 @@ These links always point to the newest version. All versions are on the [Release
 Built for small LIVEs (0–10 viewers): a round should end in about 60–90 seconds whatever the audience.
 
 - **Everything is a share of max HP**, so every round plays the same; the level and HP number grow only for show (+25% per level). Each page load starts a new session at round 1, 0–0.
-- **Hits to KO** are set at the start of each round from the viewers who did anything in the last 2 minutes: 14 comment hits per active player on the bigger team, from 15 to 120 (1 v 1 ≈ 15, 2 v 2 ≈ 28, 5 v 5 ≈ 70). A crowd that arrives mid-round raises it. With each viewer commenting every 4–8 s, rounds took 70–86 s (1 viewer vs the CPU), 61–90 s (1 v 1), 59–88 s (2 on one team) and 55–73 s (5 v 5) in simulation.
+- **Hits to KO** are set at the start of each round from the viewers who did anything in the last 2 minutes: 11 comment hits for one active player on the bigger team, 13 more for each extra player, at most 120 (1 v 1 = 11, 2 v 2 = 24, 5 v 5 = 63). A crowd that arrives mid-round raises it. With each viewer commenting every 4–8 s (80% `A`, 10% `D`, 10% `H`), rounds took 65–103 s (1 viewer vs the CPU), 67–104 s (1 v 1), 71–95 s (2 v 2) and 69–89 s (5 v 5) in simulation; with `A` only, 50–80 s.
 - **Round clock** in the scoreboard (`RONDE 2 · 1:12`, in English `ROUND 2 · 1:12`; 90 s by default). At 0 it shows **PERPANJANGAN** (OVERTIME) and all damage is ×2 until a knockout. It pauses while nobody is on a team.
 - **🤖 CPU opponent:** after 10 s without a comment, gift, like, share or follow, the CPU plays both sides gently (a light hit every 2–4 s, sometimes a shield or a breather), so rounds still end every 2–3 minutes. If only one team has active viewers, the CPU plays the other team (about one hit every 3 s, never critical, never POWER) so a lone viewer has an opponent. When both teams have active viewers, the CPU stops. CPU lines are tagged 🤖 CPU and its damage never counts for MVP. Turn it off with **CPU opponent when quiet** in ⚙.
 
