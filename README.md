@@ -76,16 +76,16 @@ Built for small LIVEs (0–10 viewers): a round should end in about 60–90 seco
 
 ### Gifts
 
-A gift makes the sender's player attack right away. Bigger gifts trigger bigger moves:
+A gift makes the sender's player attack right away. Bigger gifts trigger bigger moves. What counts is the **total value of the gift event** (coins each × count), so a Rose ×20 streak hits like one 20-coin gift:
 
-| Gift value | Move | Example |
+| Total coins | Move | Example |
 |---|---|---|
 | 1–4 coins | Quick hit | Rose |
-| 5–29 coins | Special move | Finger Heart |
-| 30–99 coins | Power move (screen shake) | Doughnut |
+| 5–29 coins | Special move | Finger Heart, Rose ×5 |
+| 30–99 coins | Power move (screen shake) | Doughnut, Rose ×30 |
 | 100+ coins | ULTIMATE (flash + shake) | Confetti |
 
-Gift damage is a share of the other player's max HP: 1 coin 3%, 5 coins 8%, 30 coins 20%, 100+ coins 40% (in between, it scales smoothly), times the combo count, at most 60% per gift. *Gift strength* in ⚙ multiplies it (default 1.0). The sender's name shows in gold with the gift's picture, count and total coins, and their damage counts toward MVP. Gift combos (for example Rose ×5) are counted once, when the combo ends.
+Gift damage is a share of the other player's max HP, from the gift event's total coins: 1 coin 3%, 5 coins 8%, 30 coins 20%, 100+ coins 40% (in between, it scales smoothly; Rose ×20 = 20 coins ≈ 17%), at most 60% per gift. *Gift strength* in ⚙ multiplies it (default 1.0). The sender's name shows in gold with the gift's picture, count and total coins, and their damage counts toward MVP. Gift combos (for example Rose ×5) are counted once, when the combo ends.
 
 The **Gifts** card shows each gift's picture, coins, effect and damage (for example `−40% HP`). The pictures are TikTok's own gift images: each one is learned the first time someone sends that gift, and remembered on that computer. Until then an emoji stands in (🌹 💗 🍩 🎉). Turn the card off with **Show gift guide on screen** in ⚙.
 

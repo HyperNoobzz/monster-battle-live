@@ -824,8 +824,9 @@ function saveScores(){}
 
 /* ================= balance ================= */
 // All damage is a share of the defender's max HP, so a round plays the same at any level.
-// Gifts: 1 coin 3%, 5 coins 8%, 30 coins 20%, 100+ coins 40% (log-interpolated between),
-// times the combo count and the Gift strength setting, at most 60% per gift.
+// Gifts: 1 coin 3%, 5 coins 8%, 30 coins 20%, 100+ coins 40% (log-interpolated between) of the
+// gift event's TOTAL coins (coins each × count, so Rose ×20 = one 20-coin gift), times the
+// Gift strength setting, at most 60% per gift.
 const GIFT_PCT = [[1, .03], [5, .08], [30, .20], [100, .40]];
 const GIFT_CAP = .60, LIKE_PCT = .03 /* per 100 likes */, FOLLOW_PCT = .06, POWER_PCT = .10;
 const HEAL_PCT = .008, SHARE_PCT = .04, SHIELD_PCT = .008, SHIELD_CAP = .25, SHIELD_DECAY_MS = 10000;
@@ -837,7 +838,7 @@ function giftPct(coins){
   }
   return GIFT_PCT[GIFT_PCT.length - 1][1];
 }
-function giftEventPct(coins, repeat){ return Math.min(GIFT_CAP, giftPct(coins) * repeat * settings.giftStrength); }
+function giftEventPct(coins, repeat){ return Math.min(GIFT_CAP, giftPct(coins * repeat) * settings.giftStrength); }
 // Dynamic difficulty: at each round start, the viewers who did anything in the last 2 minutes
 // set how many comment hits a KO takes (comment damage = 1 / hits): 14 hits per active player
 // on the bigger team, 15 to 120. One viewer commenting every 4-8s then KOs in ~80s, and so
@@ -1296,13 +1297,13 @@ function setGiftCatalog(list){
 }
 
 /* ================= actions ================= */
-function tierFor(coinsEach){ return coinsEach >= 100 ? 3 : coinsEach >= 30 ? 2 : coinsEach >= 5 ? 1 : 0; }
+function tierFor(coins){ return coins >= 100 ? 3 : coins >= 30 ? 2 : coins >= 5 ? 1 : 0; } // a gift event's total coins
 
 async function doAttack(a){
   const att = teams[a.team], def = teams[other(a.team)];
   const am = att.mon, dm = def.mon;
   const T = TYPES[am.type];
-  const tier = a.source === 'gift' ? tierFor(a.coins) : a.source === 'power' ? 2 : a.source === 'comment' && a.hits >= 10 ? 1 : 0;
+  const tier = a.source === 'gift' ? tierFor(a.coins * a.repeat) : a.source === 'power' ? 2 : a.source === 'comment' && a.hits >= 10 ? 1 : 0;
   const move = a.source === 'gift' || a.source === 'power' ? T.moves[tier] : a.source === 'comment' ? T.moves[0] : 'Tackle';
   const mult = typeMult(am.type, dm.type);
   const crit = Math.random() < (tier >= 2 ? .18 : .1);
