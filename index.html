@@ -848,7 +848,9 @@ function saveScores(){}
 // Gift strength setting, at most 60% per gift.
 const GIFT_PCT = [[1, .03], [5, .08], [30, .20], [100, .40]];
 const GIFT_CAP = .60, LIKE_PCT = .03 /* per 100 likes */, FOLLOW_PCT = .06, POWER_PCT = .10;
-const HEAL_PCT = .008, SHARE_PCT = .04, SHIELD_PCT = .008, SHIELD_CAP = .25, SHIELD_DECAY_MS = 10000;
+// H and D scale with the current comment hit (1 / hits to KO), so they matter as much in a
+// 1 v 1 (hit 6.7%: heal 4%, shield 5.3%) as in a crowd (5 v 5, hit 1.4%: heal 0.9%, shield 1.1%).
+const HEAL_HIT = .6, SHIELD_HIT = .8, SHARE_PCT = .04, SHIELD_CAP = .25, SHIELD_DECAY_MS = 10000;
 function giftPct(coins){
   if (coins <= GIFT_PCT[0][0]) return GIFT_PCT[0][1];
   for (let i = 1; i < GIFT_PCT.length; i++){
@@ -1787,11 +1789,11 @@ function renderCommentLog(){
   const el = document.getElementById('commentLog'); if (!el) return;
   el.innerHTML = commentLog.length ? commentLog.map(c => `<div><b>${esc(c.nickname)}</b> <span class="dim">(${esc(c.user)})</span>: “${esc(c.text.slice(0, 40))}” → ${esc(c.result)}</div>`).join('') : '<div class="dim">No comments received yet.</div>';
 }
-// D: 0.8% of max HP, halved for each further D from the same viewer within 10s; at most 25%.
+// D: 0.8 of a comment hit, halved for each further D from the same viewer within 10s; at most 25%.
 const shieldLast = new Map(); // user -> { t, amt }
 function shieldGain(user, now){
   const prev = shieldLast.get(user);
-  const amt = prev && now - prev.t < SHIELD_DECAY_MS ? prev.amt / 2 : SHIELD_PCT;
+  const amt = prev && now - prev.t < SHIELD_DECAY_MS ? prev.amt / 2 : SHIELD_HIT * commentPct;
   shieldLast.set(user, { t:now, amt });
   return amt;
 }
@@ -1810,7 +1812,7 @@ function flushCommands(){
     }
     if (p.h.length){
       const before = m.hp;
-      m.hp = Math.min(m.maxHp, m.hp + p.h.length * m.maxHp * HEAL_PCT);
+      m.hp = Math.min(m.maxHp, m.hp + p.h.length * m.maxHp * HEAL_HIT * commentPct); // H: 0.6 of a comment hit
       if (m.hp > before){ burstAt(pos, '#59ff8c'); popup(pos, '+' + fmt(m.hp - before) + ' HP', 'heal'); sfx.heal(); }
       toast(t('tHeal', { name:short(p.h[0].nickname) + (p.h.length > 1 ? ' +' + (p.h.length - 1) : ''), team:tm.label }), k === 'R' ? 'r' : 'b');
       p.h = [];

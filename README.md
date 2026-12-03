@@ -41,8 +41,8 @@ These links always point to the newest version. All versions are on the [Release
 | `1` · `ronaldo` · `cr7` · `red` · `merah` | Join team **RONALDO** |
 | `2` · `messi` · `lm10` · `blue` · `biru` | Join team **MESSI** |
 | `A` · `attack` · `serang` · `tendang` · `tendangan` · `kick` | Kick the ball at the other player (see *Balance* below: a KO takes about 15 hits with 1–2 players) |
-| `D` · `defend` · `tahan` · `perisai` | Add a shield 🛡 to your player (0.8% of max HP; halved for each repeat by the same viewer within 10 s; at most 25%) |
-| `H` · `heal` · `sembuh` · `pulih` · `pulihkan` | Restore 0.8% of your player's max HP |
+| `D` · `defend` · `tahan` · `perisai` | Add a shield 🛡 to your player (0.8 × one comment hit, e.g. 5.3% of max HP in a 1 v 1; halved for each repeat by the same viewer within 10 s; at most 25%) |
+| `H` · `heal` · `sembuh` · `pulih` · `pulihkan` | Restore 0.6 × one comment hit of your player's HP (4% of max HP in a 1 v 1) |
 | `!req <song title>` | Request a song (also `!lagu`, `!song`, `!request`) |
 
 - Viewers who attack, like or gift without joining are placed on the smaller team. Commenting `1` or `2` again switches teams.
